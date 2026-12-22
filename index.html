@@ -9,79 +9,87 @@
   <meta property="og:description" content="Aplicación web minimalista en un solo archivo HTML para guardar y organizar apuntes de clases en Markdown, con IndexedDB, sin conexión y alto rendimiento." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#121214" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2317171b'/%3E%3Cpath d='M9 7h10l4 4v14a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z' fill='none' stroke='%237f8ef8' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12 15h8M12 19h8M12 23h5' stroke='%23ededf0' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#1d201f" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d201f'/%3E%3Cpath d='M9 7h10l4 4v14a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z' fill='none' stroke='%23ef3054' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12 15h8M12 19h8M12 23h5' stroke='%23f0ebd8' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
     /* =====================================================================
        1. VARIABLES DE TEMA (Modo oscuro por defecto + modo claro)
        ===================================================================== */
+    :root {
+      --olive-wood: #8c7051;
+      --watermelon: #ef3054;
+      --eggshell: #f0ebd8;
+      --ghost-white: #ededf4;
+      --carbon-black: #1d201f;
+    }
+
     :root,
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg-canvas: #121214;
-      --bg-sidebar: #17171b;
-      --bg-elevated: #1e1e24;
-      --bg-hover: #25252d;
-      --bg-active: #2b2b36;
-      --bg-input: #141418;
-      --bg-code: #1a1a20;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.15);
-      --text-primary: #ededf0;
-      --text-secondary: #a1a1ad;
-      --text-muted: #767684;
-      --accent: #7f8ef8;
-      --accent-hover: #6c7cf5;
-      --accent-text: #ffffff;
-      --accent-soft: rgba(127, 142, 248, 0.14);
-      --danger: #e2646f;
-      --danger-hover: #d14c58;
-      --danger-soft: rgba(226, 100, 111, 0.14);
-      --success: #53be8c;
-      --warning: #e0aa54;
-      --warning-soft: rgba(224, 170, 84, 0.14);
-      --tok-kw: #c792ea;
-      --tok-str: #8fd49c;
-      --tok-num: #f2ae6e;
-      --tok-com: #858a9c;
-      --tok-tag: #e07a88;
-      --tok-attr: #8ab4f8;
-      --backdrop: rgba(0, 0, 0, 0.62);
-      --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.5);
+      --bg-canvas: var(--carbon-black);
+      --bg-sidebar: #171a19;
+      --bg-elevated: #252928;
+      --bg-hover: #2b302e;
+      --bg-active: #333836;
+      --bg-input: #161918;
+      --bg-code: #141716;
+      --border: rgba(240, 235, 216, 0.10);
+      --border-strong: rgba(240, 235, 216, 0.20);
+      --text-primary: var(--ghost-white);
+      --text-secondary: rgba(240, 235, 216, 0.80);
+      --text-muted: #a89b88;
+      --accent: var(--watermelon);
+      --accent-hover: #d92447;
+      --accent-text: var(--carbon-black);
+      --accent-soft: rgba(239, 48, 84, 0.16);
+      --danger: #f25c75;
+      --danger-hover: var(--watermelon);
+      --danger-soft: rgba(239, 48, 84, 0.16);
+      --success: #7fb896;
+      --warning: #d4b183;
+      --warning-soft: rgba(140, 112, 81, 0.24);
+      --tok-kw: #ef5a75;
+      --tok-str: #e8dfc0;
+      --tok-num: #c9a276;
+      --tok-com: #8e9692;
+      --tok-tag: #f06c84;
+      --tok-attr: #b7a084;
+      --backdrop: rgba(18, 20, 19, 0.72);
+      --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
     [data-theme="light"] {
       color-scheme: light;
-      --bg-canvas: #ffffff;
-      --bg-sidebar: #f5f5f7;
-      --bg-elevated: #ffffff;
-      --bg-hover: #ebebef;
-      --bg-active: #e2e2e8;
-      --bg-input: #ffffff;
-      --bg-code: #f4f4f7;
-      --border: rgba(15, 18, 28, 0.09);
-      --border-strong: rgba(15, 18, 28, 0.18);
-      --text-primary: #18181c;
-      --text-secondary: #52525c;
-      --text-muted: #6f6f7a;
-      --accent: #4c58cf;
-      --accent-hover: #3d48b8;
-      --accent-text: #ffffff;
-      --accent-soft: rgba(76, 88, 207, 0.10);
-      --danger: #c63946;
-      --danger-hover: #ad2d39;
-      --danger-soft: rgba(198, 57, 70, 0.10);
-      --success: #1f8756;
-      --warning: #9a6208;
-      --warning-soft: rgba(196, 132, 24, 0.12);
-      --tok-kw: #7c3aed;
-      --tok-str: #157347;
-      --tok-num: #b45309;
-      --tok-com: #646b78;
-      --tok-tag: #be123c;
-      --tok-attr: #1d4ed8;
-      --backdrop: rgba(15, 18, 28, 0.36);
-      --shadow-modal: 0 20px 50px rgba(15, 18, 28, 0.18);
+      --bg-canvas: var(--ghost-white);
+      --bg-sidebar: var(--eggshell);
+      --bg-elevated: #f8f6f0;
+      --bg-hover: #e4dec9;
+      --bg-active: #dad2b8;
+      --bg-input: #f8f6f0;
+      --bg-code: #e7e3d4;
+      --border: rgba(29, 32, 31, 0.12);
+      --border-strong: rgba(29, 32, 31, 0.24);
+      --text-primary: var(--carbon-black);
+      --text-secondary: #4a4339;
+      --text-muted: #6e563c;
+      --accent: #c81e3e;
+      --accent-hover: #a81733;
+      --accent-text: var(--ghost-white);
+      --accent-soft: rgba(239, 48, 84, 0.12);
+      --danger: #b81d3a;
+      --danger-hover: #99152f;
+      --danger-soft: rgba(239, 48, 84, 0.12);
+      --success: #2d6a4f;
+      --warning: var(--olive-wood);
+      --warning-soft: rgba(140, 112, 81, 0.16);
+      --tok-kw: #c41e3d;
+      --tok-str: #5c472f;
+      --tok-num: var(--olive-wood);
+      --tok-com: #68706c;
+      --tok-tag: #b81d3a;
+      --tok-attr: #4b5e54;
+      --backdrop: rgba(29, 32, 31, 0.42);
+      --shadow-modal: 0 20px 50px rgba(29, 32, 31, 0.20);
     }
 
     /* =====================================================================
@@ -2556,7 +2564,7 @@
         dom.themeToggleBtn.title = label;
         dom.themeToggleBtn.setAttribute('aria-label', label);
         const themeMeta = document.querySelector('meta[name="theme-color"]');
-        if (themeMeta) themeMeta.setAttribute('content', valid === 'dark' ? '#121214' : '#ffffff');
+        if (themeMeta) themeMeta.setAttribute('content', valid === 'dark' ? '#1d201f' : '#ededf4');
       }
 
       function loadTheme() {
