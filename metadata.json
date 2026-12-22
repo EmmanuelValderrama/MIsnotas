@@ -1,0 +1,6 @@
+{
+  "name": "Apuntes",
+  "description": "Aplicación web minimalista en un solo archivo HTML para guardar y organizar apuntes de cursos en Markdown, con almacenamiento local y sin necesidad de conexión.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
