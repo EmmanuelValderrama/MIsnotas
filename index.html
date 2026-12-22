@@ -3529,19 +3529,41 @@
         const ta = dom.noteContentInput;
         const s = ta.selectionStart, e = ta.selectionEnd, v = ta.value, sel = v.slice(s, e);
         let rep = '', cs = s, ce = e;
-        function wrap(p, sf, ph) { const t = sel || ph; rep = p + t + sf; cs = s + p.length; ce = cs + t.length; }
-        function pref(p, ph) { const t = sel || ph; rep = t.split('\n').map(function (l) { return p + l; }).join('\n'); cs = s; ce = s + rep.length; }
+        function wrap(p, sf) { rep = p + sel + sf; cs = s + p.length; ce = cs + sel.length; }
+        function pref(p) {
+          if (sel) {
+            rep = sel.split('\n').map(function (l) { return p + l; }).join('\n');
+            cs = s;
+            ce = s + rep.length;
+          } else {
+            rep = p;
+            cs = s + p.length;
+            ce = cs;
+          }
+        }
         switch (action) {
-          case 'h1': pref('# ', 'Encabezado'); break;
-          case 'h2': pref('## ', 'Subtítulo'); break;
-          case 'h3': pref('### ', 'Sección'); break;
-          case 'bold': wrap('**', '**', 'texto en negrita'); break;
-          case 'italic': wrap('*', '*', 'texto en cursiva'); break;
-          case 'list': pref('- ', 'Elemento'); break;
-          case 'quote': pref('> ', 'Cita'); break;
-          case 'code': wrap('`', '`', 'código'); break;
-          case 'link': { const lb = sel || 'texto'; rep = '[' + lb + '](https://)'; cs = s + lb.length + 3; ce = cs + 8; break; }
-          case 'codeblock': { const c = sel || '// código'; const p = (s > 0 && v[s - 1] !== '\n' ? '\n' : '') + '```\n'; const sf = '\n```' + (e < v.length && v[e] !== '\n' ? '\n' : ''); rep = p + c + sf; cs = s + p.length; ce = cs + c.length; break; }
+          case 'h1': pref('# '); break;
+          case 'h2': pref('## '); break;
+          case 'h3': pref('### '); break;
+          case 'bold': wrap('**', '**'); break;
+          case 'italic': wrap('*', '*'); break;
+          case 'list': pref('- '); break;
+          case 'quote': pref('> '); break;
+          case 'code': wrap('`', '`'); break;
+          case 'link': {
+            rep = '[' + sel + '](https://)';
+            if (sel) { cs = s + sel.length + 3; ce = cs + 8; }
+            else { cs = s + 1; ce = cs; }
+            break;
+          }
+          case 'codeblock': {
+            const p = (s > 0 && v[s - 1] !== '\n' ? '\n' : '') + '```\n';
+            const sf = '\n```' + (e < v.length && v[e] !== '\n' ? '\n' : '');
+            rep = p + sel + sf;
+            cs = s + p.length;
+            ce = cs + sel.length;
+            break;
+          }
           default: return;
         }
         ta.value = v.slice(0, s) + rep + v.slice(e);
