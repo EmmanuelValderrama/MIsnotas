@@ -407,32 +407,6 @@
     }
     .tag-filter-btn.active .tag-filter-count { color: var(--accent); }
 
-    /* Botones temporales de prueba de rendimiento (2000 notas) */
-    .test-tools {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      padding: 2px 4px 4px;
-    }
-    .test-btn {
-      width: 100%;
-      height: 30px;
-      padding: 0 10px;
-      border-radius: 7px;
-      border: 1px dashed var(--border-strong);
-      color: var(--text-secondary);
-      font-size: 11.5px;
-      font-weight: 500;
-      text-align: left;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
-    }
-    .test-btn:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-primary); }
-    .test-btn.danger:hover:not(:disabled) { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
-    .test-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
     .sidebar-footer {
       border-top: 1px solid var(--border);
       padding: 10px;
@@ -991,16 +965,6 @@
             <span id="trashCount" class="tag-filter-count">0</span>
           </button>
         </section>
-
-        <section class="sidebar-divider-section" aria-label="Prueba temporal de rendimiento">
-          <div class="sidebar-section-header">
-            <span>Pruebas (temporal)</span>
-          </div>
-          <div class="test-tools">
-            <button id="seedTestBtn" class="test-btn" type="button">Crear 2000 notas de prueba</button>
-            <button id="deleteTestBtn" class="test-btn danger" type="button" disabled>Borrar notas de prueba</button>
-          </div>
-        </section>
       </div>
 
       <div class="sidebar-footer">
@@ -1186,9 +1150,6 @@
       const SIDEBAR_PAGE_SIZE = 50;
       const SEARCH_CHUNK_SIZE = 200;
       const BACKUP_REMINDER_MS = 7 * 24 * 60 * 60 * 1000;
-      const TEST_GROUP_ID = 'prueba_2000';
-      const TEST_TAG = 'prueba-2000';
-      const TEST_BATCH_SIZE = 200;
       const MAX_IMAGE_WIDTH = 1280;
       const MAX_RAW_GIF_BYTES = 300 * 1024;
       const IMAGE_QUALITY = 0.8;
@@ -1218,7 +1179,6 @@
         conflictInfo: null,       // { noteId, remoteNote }
         lastExportAt: null,
         reminderSnoozed: false,
-        isGeneratingTest: false,
         saveTimer: null,
         searchTimer: null,
         previewTimer: null,
@@ -1252,8 +1212,6 @@
         trashToggleBtn: document.getElementById('trashToggleBtn'),
         trashToggleLabel: document.getElementById('trashToggleLabel'),
         trashCount: document.getElementById('trashCount'),
-        seedTestBtn: document.getElementById('seedTestBtn'),
-        deleteTestBtn: document.getElementById('deleteTestBtn'),
         exportJsonBtn: document.getElementById('exportJsonBtn'),
         importJsonBtn: document.getElementById('importJsonBtn'),
         importFileInput: document.getElementById('importFileInput'),
@@ -2957,10 +2915,7 @@
 
       function updateCountsUi() {
         const trashCount = state.notes.filter(function (n) { return Boolean(n.deletedAt); }).length;
-        const testCount = state.notes.filter(function (n) { return n.testGroup === TEST_GROUP_ID; }).length;
         dom.trashCount.textContent = String(trashCount);
-        dom.deleteTestBtn.disabled = state.isGeneratingTest || testCount === 0;
-        dom.deleteTestBtn.textContent = testCount > 0 ? 'Borrar notas de prueba (' + testCount + ')' : 'Borrar notas de prueba';
       }
 
       /* =====================================================================
@@ -3814,108 +3769,7 @@
       }
 
       /* =====================================================================
-         15. BOTONES TEMPORALES DE PRUEBA (Crear y borrar 2000 notas)
-         ===================================================================== */
-      async function create2000TestNotes() {
-        if (state.isGeneratingTest) return;
-        const confirmed = await openConfirmModal({
-          title: 'Crear 2000 notas de prueba',
-          message: 'Se crearán 2000 notas etiquetadas como "#prueba-2000" en IndexedDB. Podrás borrarlas todas de un clic sin afectar tus notas reales.',
-          confirmText: 'Crear 2000 notas'
-        });
-        if (!confirmed) return;
-
-        state.isGeneratingTest = true;
-        dom.seedTestBtn.disabled = true;
-        dom.deleteTestBtn.disabled = true;
-        const total = 2000;
-        const topics = ['Algoritmos', 'Bases de datos', 'HTML y CSS', 'JavaScript', 'Python', 'Linux y Bash', 'Redes', 'Estructuras de datos'];
-        const nowBase = Date.now();
-
-        try {
-          for (let start = 0; start < total; start += TEST_BATCH_SIZE) {
-            const batch = [];
-            const end = Math.min(total, start + TEST_BATCH_SIZE);
-            for (let i = start; i < end; i++) {
-              const topic = topics[i % topics.length];
-              const ts = new Date(nowBase - (i * 1000)).toISOString();
-              batch.push({
-                id: 'prueba_' + (i + 1) + '_' + nowBase.toString(36),
-                title: '[Prueba ' + (i + 1) + '] ' + topic,
-                tags: [TEST_TAG],
-                content: [
-                  '# ' + topic + ' — Sesión ' + (i + 1),
-                  '',
-                  'Nota generada para probar rendimiento con miles de clases.',
-                  '',
-                  '## Resumen',
-                  'Conceptos clave de **' + topic + '** número ' + (i + 1) + '.',
-                  '',
-                  '```python',
-                  'def ejemplo_' + (i + 1) + '():',
-                  '    return ' + (i + 1),
-                  '```'
-                ].join('\n'),
-                createdAt: ts,
-                updatedAt: ts,
-                deletedAt: null,
-                rev: 1,
-                testGroup: TEST_GROUP_ID
-              });
-            }
-            const res = await dbPutNotesBatch(batch);
-            if (!res.ok) throw new Error(res.error);
-            batch.forEach(upsertNoteInMemory);
-            dom.seedTestBtn.textContent = 'Creando ' + end + ' / ' + total + '...';
-            await new Promise(function (r) { setTimeout(r, 0); });
-          }
-
-          rebuildNoteMapAndSort();
-          broadcastSync({ type: 'reload-all' });
-          runSearchAndRenderSidebar(true);
-          showToast('Se crearon 2000 notas de prueba', 'success');
-        } catch (err) {
-          showStorageAlert('Error al crear notas de prueba: ' + err.message);
-        } finally {
-          state.isGeneratingTest = false;
-          dom.seedTestBtn.disabled = false;
-          dom.seedTestBtn.textContent = 'Crear 2000 notas de prueba';
-          updateCountsUi();
-        }
-      }
-
-      async function deleteTestNotesOnly() {
-        const targets = state.notes.filter(function (n) { return n.testGroup === TEST_GROUP_ID; });
-        if (targets.length === 0) return;
-        const confirmed = await openConfirmModal({
-          title: 'Borrar notas de prueba',
-          message: 'Se eliminarán definitivamente solo las ' + targets.length + ' notas de prueba (#prueba-2000). Tus notas reales no se tocarán.',
-          confirmText: 'Borrar solo pruebas',
-          danger: true
-        });
-        if (!confirmed) return;
-
-        const ids = targets.map(function (n) { return n.id; });
-        for (let i = 0; i < ids.length; i += TEST_BATCH_SIZE) {
-          const chunk = ids.slice(i, i + TEST_BATCH_SIZE);
-          const res = await dbDeleteNotesBatch(chunk);
-          if (!res.ok) { showStorageAlert('Error al borrar notas de prueba: ' + res.error); break; }
-          chunk.forEach(removeNoteFromMemory);
-        }
-
-        if (state.activeNoteId && !state.noteMap.has(state.activeNoteId)) {
-          const first = state.notes.find(function (n) { return !n.deletedAt; });
-          state.activeNoteId = first ? first.id : null;
-        }
-        if (state.activeTag === TEST_TAG && !collectTagCounts().has(TEST_TAG)) state.activeTag = null;
-        broadcastSync({ type: 'reload-all' });
-        runSearchAndRenderSidebar(true);
-        renderWorkspace();
-        showToast('Se borraron ' + ids.length + ' notas de prueba', 'success');
-      }
-
-      /* =====================================================================
-         16. CONTROLES, BARRA LATERAL Y EVENTOS
+         15. CONTROLES, BARRA LATERAL Y EVENTOS
          ===================================================================== */
       function openMobileSidebar() { state.mobileSidebarOpen = true; dom.appShell.classList.add('mobile-sidebar-open'); }
       function closeMobileSidebar() { state.mobileSidebarOpen = false; dom.appShell.classList.remove('mobile-sidebar-open'); }
@@ -3973,9 +3827,6 @@
           state.activeTag = null;
           runSearchAndRenderSidebar(true);
         });
-
-        dom.seedTestBtn.addEventListener('click', create2000TestNotes);
-        dom.deleteTestBtn.addEventListener('click', deleteTestNotesOnly);
 
         dom.themeToggleBtn.addEventListener('click', toggleTheme);
         dom.exportJsonBtn.addEventListener('click', exportBackupJson);
