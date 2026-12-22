@@ -1993,6 +1993,19 @@
           const remote = await dbGet(STORE_NOTES, msg.noteId);
           if (!remote) return;
 
+          // Carga también desde IndexedDB las imágenes referenciadas por esta nota
+          const remoteImgIds = extractImageIdsFromText(remote.content);
+          for (let i = 0; i < remoteImgIds.length; i++) {
+            const im = await dbGet(STORE_IMAGES, remoteImgIds[i]);
+            if (im && im.id && isSafeImageDataUrl(im.dataUrl)) {
+              state.images[im.id] = {
+                dataUrl: im.dataUrl,
+                name: im.name || 'imagen',
+                createdAt: im.createdAt || new Date().toISOString()
+              };
+            }
+          }
+
           const isEditingThisNote = state.activeNoteId === msg.noteId && state.dirtyNoteId === msg.noteId;
           if (isEditingThisNote) {
             // Protege el texto del usuario en esta pestaña en lugar de sobrescribirlo
@@ -3061,13 +3074,28 @@
       }
 
       async function cleanupUnusedImages() {
+        if (!state.db) return;
+        let dbNotes;
+        let dbImages;
+        try {
+          dbNotes = await dbGetAll(STORE_NOTES);
+          dbImages = await dbGetAll(STORE_IMAGES);
+        } catch (_) {
+          // Si falla la lectura de IndexedDB, no eliminamos imágenes para evitar pérdidas
+          return;
+        }
         const referenced = new Set();
-        state.notes.forEach(function (n) { extractImageIdsFromText(n.content).forEach(function (id) { referenced.add(id); }); });
-        const toDelete = [];
-        Object.keys(state.images).forEach(function (id) {
-          if (!referenced.has(id)) { delete state.images[id]; toDelete.push(id); }
+        dbNotes.forEach(function (n) {
+          extractImageIdsFromText(n.content).forEach(function (id) { referenced.add(id); });
         });
-        if (toDelete.length > 0) await dbDeleteImages(toDelete);
+        const toDelete = [];
+        dbImages.forEach(function (im) {
+          if (im && im.id && !referenced.has(im.id)) toDelete.push(im.id);
+        });
+        if (toDelete.length > 0) {
+          await dbDeleteImages(toDelete);
+          toDelete.forEach(function (id) { delete state.images[id]; });
+        }
       }
 
       async function permanentlyDeleteNote(noteId) {
@@ -3528,7 +3556,6 @@
         note.updatedAt = new Date().toISOString();
         indexSingleNote(note);
         await saveNoteNow(note, false);
-        await cleanupUnusedImages();
         renderWorkspace();
         showToast('Imagen eliminada');
       }
@@ -3579,14 +3606,37 @@
 
       async function exportBackupJson() {
         await flushPendingSave();
-        await cleanupUnusedImages();
+        let notesForBackup;
+        let imagesForBackup = {};
+        try {
+          if (state.db) {
+            const dbNotes = await dbGetAll(STORE_NOTES);
+            const dbImages = await dbGetAll(STORE_IMAGES);
+            notesForBackup = dbNotes.map(serializeNoteRecord);
+            dbImages.forEach(function (im) {
+              if (im && im.id && isSafeImageDataUrl(im.dataUrl)) {
+                imagesForBackup[im.id] = {
+                  dataUrl: im.dataUrl,
+                  name: im.name || 'imagen',
+                  createdAt: im.createdAt || new Date().toISOString()
+                };
+              }
+            });
+          } else {
+            notesForBackup = state.notes.map(serializeNoteRecord);
+            imagesForBackup = state.images;
+          }
+        } catch (err) {
+          showStorageAlert('No se pudo leer IndexedDB para exportar la copia: ' + describeDbError(err));
+          return;
+        }
         const now = new Date().toISOString();
         const backup = {
           version: BACKUP_VERSION,
           exportedAt: now,
           activeNoteId: state.activeNoteId,
-          notes: state.notes.map(serializeNoteRecord),
-          images: state.images
+          notes: notesForBackup,
+          images: imagesForBackup
         };
         downloadFile(JSON.stringify(backup, null, 2), 'apuntes-respaldo-' + now.slice(0, 10) + '.json', 'application/json;charset=utf-8');
         state.lastExportAt = now;
@@ -3637,46 +3687,111 @@
             checkBackupReminder();
             showToast('Apuntes reemplazados correctamente', 'success');
           } else {
-            // Modo COMBINAR: nunca sobrescribe notas existentes ni colisiona imágenes
+            // Modo COMBINAR: omite idénticas, guarda como copia las que tienen mismo id pero distinto contenido/título/etiquetas
+            const existingNotesMap = new Map();
+            const existingImages = Object.assign({}, state.images);
+            if (state.db) {
+              try {
+                const dbNotes = await dbGetAll(STORE_NOTES);
+                const dbImages = await dbGetAll(STORE_IMAGES);
+                dbNotes.forEach(function (n) { existingNotesMap.set(n.id, n); });
+                dbImages.forEach(function (im) {
+                  if (im && im.id && isSafeImageDataUrl(im.dataUrl)) {
+                    existingImages[im.id] = { dataUrl: im.dataUrl, name: im.name || 'imagen', createdAt: im.createdAt || new Date().toISOString() };
+                  }
+                });
+              } catch (err) {
+                showStorageAlert('No se pudo leer IndexedDB para combinar las notas: ' + describeDbError(err));
+                return;
+              }
+            } else {
+              state.noteMap.forEach(function (n, id) { existingNotesMap.set(id, n); });
+            }
+
             const imgIdRemap = new Map();
             const mergedImages = [];
+            const pendingImages = Object.assign({}, existingImages);
             Object.keys(incoming.images).forEach(function (oldImgId) {
               const incImg = incoming.images[oldImgId];
               let targetId = oldImgId;
-              if (state.images[oldImgId] && state.images[oldImgId].dataUrl !== incImg.dataUrl) {
+              if (pendingImages[oldImgId] && pendingImages[oldImgId].dataUrl !== incImg.dataUrl) {
                 targetId = generateId('img');
                 imgIdRemap.set(oldImgId, targetId);
               }
-              if (!state.images[targetId]) {
-                state.images[targetId] = incImg;
+              if (!pendingImages[targetId]) {
+                pendingImages[targetId] = incImg;
                 mergedImages.push({ id: targetId, data: incImg });
               }
             });
 
-            const notesToInsert = incoming.notes.map(function (n) {
+            function haveSameTags(a, b) {
+              const listA = Array.isArray(a) ? a.slice().sort() : [];
+              const listB = Array.isArray(b) ? b.slice().sort() : [];
+              if (listA.length !== listB.length) return false;
+              for (let i = 0; i < listA.length; i++) {
+                if (listA[i] !== listB[i]) return false;
+              }
+              return true;
+            }
+
+            const notesToInsert = [];
+            const usedIds = new Set(existingNotesMap.keys());
+            let skippedCount = 0;
+
+            incoming.notes.forEach(function (n) {
               const copy = serializeNoteRecord(n);
-              if (state.noteMap.has(copy.id)) copy.id = generateId('clase');
               imgIdRemap.forEach(function (newId, oldId) {
                 const escaped = oldId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                 copy.content = copy.content.replace(new RegExp('img://' + escaped + '(?=[)\\s])', 'g'), 'img://' + newId);
               });
-              return copy;
+
+              const existing = existingNotesMap.get(copy.id);
+              if (existing) {
+                const isIdentical =
+                  copy.title === (existing.title || '') &&
+                  copy.content === (existing.content || '') &&
+                  haveSameTags(copy.tags, existing.tags);
+                if (isIdentical) {
+                  skippedCount++;
+                  return;
+                }
+                let newId = generateId('clase');
+                while (usedIds.has(newId)) newId = generateId('clase');
+                copy.id = newId;
+                copy.title = (copy.title || 'Sin título') + ' (copia)';
+              }
+
+              usedIds.add(copy.id);
+              notesToInsert.push(copy);
             });
 
-            for (let i = 0; i < mergedImages.length; i++) {
-              const imRes = await dbPutImage(mergedImages[i].id, mergedImages[i].data);
-              if (!imRes.ok) { showStorageAlert('Error al importar imagen: ' + imRes.error); return; }
-            }
-            const batchRes = await dbPutNotesBatch(notesToInsert);
-            if (!batchRes.ok) { showStorageAlert('Error al combinar notas: ' + batchRes.error); return; }
+            const referencedByInserted = new Set();
+            notesToInsert.forEach(function (n) {
+              extractImageIdsFromText(n.content).forEach(function (id) { referencedByInserted.add(id); });
+            });
+            const imagesToSave = mergedImages.filter(function (entry) { return referencedByInserted.has(entry.id); });
 
-            notesToInsert.forEach(upsertNoteInMemory);
-            rebuildNoteMapAndSort();
-            broadcastSync({ type: 'reload-all' });
-            runSearchAndRenderSidebar(true);
-            renderWorkspace();
+            for (let i = 0; i < imagesToSave.length; i++) {
+              const imRes = await dbPutImage(imagesToSave[i].id, imagesToSave[i].data);
+              if (!imRes.ok) { showStorageAlert('Error al importar imagen: ' + imRes.error); return; }
+              state.images[imagesToSave[i].id] = imagesToSave[i].data;
+            }
+            if (notesToInsert.length > 0) {
+              const batchRes = await dbPutNotesBatch(notesToInsert);
+              if (!batchRes.ok) { showStorageAlert('Error al combinar notas: ' + batchRes.error); return; }
+              notesToInsert.forEach(upsertNoteInMemory);
+              rebuildNoteMapAndSort();
+              broadcastSync({ type: 'reload-all' });
+              runSearchAndRenderSidebar(true);
+              renderWorkspace();
+            }
             checkBackupReminder();
-            showToast('Se combinaron ' + notesToInsert.length + ' clases sin sobrescribir las existentes', 'success');
+            const addedCount = notesToInsert.length;
+            showToast(
+              'Combinación completada: ' + addedCount + (addedCount === 1 ? ' agregada' : ' agregadas') +
+              ' y ' + skippedCount + (skippedCount === 1 ? ' omitida' : ' omitidas'),
+              'success'
+            );
           }
         };
         reader.readAsText(file, 'utf-8');
