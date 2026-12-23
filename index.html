@@ -60,6 +60,18 @@
       --tok-com: #8e9692;
       --tok-tag: #f06c84;
       --tok-attr: #b7a084;
+      --hl-amarillo: rgba(245, 200, 66, 0.34);
+      --hl-verde: rgba(74, 200, 128, 0.30);
+      --hl-rosa: rgba(239, 48, 84, 0.32);
+      --hl-azul: rgba(88, 166, 255, 0.30);
+      --hl-naranja: rgba(240, 140, 62, 0.32);
+      --hl-morado: rgba(182, 130, 245, 0.30);
+      --hl-amarillo-swatch: #f5c842;
+      --hl-verde-swatch: #4ac880;
+      --hl-rosa-swatch: #ef3054;
+      --hl-azul-swatch: #58a6ff;
+      --hl-naranja-swatch: #f08c3e;
+      --hl-morado-swatch: #b682f5;
       --backdrop: rgba(18, 20, 19, 0.72);
       --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
@@ -94,6 +106,18 @@
       --tok-com: #68706c;
       --tok-tag: #b81d3a;
       --tok-attr: #4b5e54;
+      --hl-amarillo: rgba(255, 224, 92, 0.62);
+      --hl-verde: rgba(134, 232, 164, 0.56);
+      --hl-rosa: rgba(255, 160, 180, 0.58);
+      --hl-azul: rgba(150, 205, 255, 0.58);
+      --hl-naranja: rgba(255, 192, 130, 0.60);
+      --hl-morado: rgba(208, 174, 255, 0.58);
+      --hl-amarillo-swatch: #f0c419;
+      --hl-verde-swatch: #3fb86d;
+      --hl-rosa-swatch: #ef3054;
+      --hl-azul-swatch: #4a95e8;
+      --hl-naranja-swatch: #e88b3a;
+      --hl-morado-swatch: #9e6be0;
       --backdrop: rgba(29, 32, 31, 0.42);
       --shadow-modal: 0 20px 50px rgba(29, 32, 31, 0.20);
     }
@@ -657,6 +681,37 @@
     }
     .md-tool-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
     .md-tool-divider { width: 1px; height: 16px; background: var(--border); margin: 0 4px; }
+    .md-hl-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .md-hl-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 120ms ease, transform 120ms ease;
+    }
+    .md-hl-btn:hover { background: var(--bg-hover); }
+    .md-hl-btn:active { transform: scale(0.92); }
+    .md-hl-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      display: block;
+    }
+    .md-hl-swatch.amarillo { background: var(--hl-amarillo-swatch); }
+    .md-hl-swatch.verde { background: var(--hl-verde-swatch); }
+    .md-hl-swatch.rosa { background: var(--hl-rosa-swatch); }
+    .md-hl-swatch.azul { background: var(--hl-azul-swatch); }
+    .md-hl-swatch.naranja { background: var(--hl-naranja-swatch); }
+    .md-hl-swatch.morado { background: var(--hl-morado-swatch); }
 
     .note-textarea,
     .editor-segment-textarea {
@@ -833,6 +888,19 @@
     .markdown-preview strong { font-weight: 700; }
     .markdown-preview em { font-style: italic; }
     .markdown-preview del { text-decoration: line-through; color: var(--text-muted); }
+    .markdown-preview mark.hl {
+      color: var(--text-primary);
+      padding: 0.06em 0.28em;
+      border-radius: 4px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .markdown-preview mark.hl-amarillo { background: var(--hl-amarillo); }
+    .markdown-preview mark.hl-verde { background: var(--hl-verde); }
+    .markdown-preview mark.hl-rosa { background: var(--hl-rosa); }
+    .markdown-preview mark.hl-azul { background: var(--hl-azul); }
+    .markdown-preview mark.hl-naranja { background: var(--hl-naranja); }
+    .markdown-preview mark.hl-morado { background: var(--hl-morado); }
     .markdown-preview a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
     .markdown-preview a:hover { color: var(--accent-hover); }
     .markdown-preview ul, .markdown-preview ol { margin: 0 0 1.1em; padding-left: 1.55em; }
@@ -1279,6 +1347,15 @@
             <button class="md-tool-btn" type="button" data-md="image" title="Insertar imagen (o pega con Ctrl+V)">Imagen</button>
             <button class="md-tool-btn" type="button" data-md="code" title="Código en línea">Código</button>
             <button class="md-tool-btn" type="button" data-md="codeblock" title="Bloque de código">Bloque</button>
+            <span class="md-tool-divider" aria-hidden="true"></span>
+            <div class="md-hl-group" role="group" aria-label="Resaltadores de color">
+              <button class="md-hl-btn" type="button" data-highlight="amarillo" title="Resaltar en amarillo" aria-label="Resaltar en amarillo"><span class="md-hl-swatch amarillo" aria-hidden="true"></span></button>
+              <button class="md-hl-btn" type="button" data-highlight="verde" title="Resaltar en verde" aria-label="Resaltar en verde"><span class="md-hl-swatch verde" aria-hidden="true"></span></button>
+              <button class="md-hl-btn" type="button" data-highlight="rosa" title="Resaltar en rosa" aria-label="Resaltar en rosa"><span class="md-hl-swatch rosa" aria-hidden="true"></span></button>
+              <button class="md-hl-btn" type="button" data-highlight="azul" title="Resaltar en azul" aria-label="Resaltar en azul"><span class="md-hl-swatch azul" aria-hidden="true"></span></button>
+              <button class="md-hl-btn" type="button" data-highlight="naranja" title="Resaltar en naranja" aria-label="Resaltar en naranja"><span class="md-hl-swatch naranja" aria-hidden="true"></span></button>
+              <button class="md-hl-btn" type="button" data-highlight="morado" title="Resaltar en morado" aria-label="Resaltar en morado"><span class="md-hl-swatch morado" aria-hidden="true"></span></button>
+            </div>
             <input id="insertImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple class="hidden" aria-hidden="true" />
           </div>
 
@@ -2611,6 +2688,12 @@
         html = html.replace(/(^|[\s(])__([^_\n]+)__(?=$|[\s).,!?;:])/g, '$1<strong>$2</strong>');
         html = html.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
         html = html.replace(/(^|[\s(])_([^_\n]+)_(?=$|[\s).,!?;:])/g, '$1<em>$2</em>');
+        html = html.replace(/==(amarillo|verde|rosa|azul|naranja|morado|yellow|green|pink|blue|orange|purple):([^=\n]*[^\s=\n][^=\n]*)==/gi, function (_, rawColor, inner) {
+          const map = { amarillo: 'amarillo', yellow: 'amarillo', verde: 'verde', green: 'verde', rosa: 'rosa', pink: 'rosa', azul: 'azul', blue: 'azul', naranja: 'naranja', orange: 'naranja', morado: 'morado', purple: 'morado' };
+          const key = map[String(rawColor).toLowerCase()] || 'amarillo';
+          return '<mark class="hl hl-' + key + '">' + inner + '</mark>';
+        });
+        html = html.replace(/==([^\s=\n](?:[^=\n]*[^\s=\n])?)==/g, '<mark class="hl hl-amarillo">$1</mark>');
 
         html = html.replace(/\u0001L(\d+)\u0002/g, function (_, idx) { return linkTokens[Number(idx)] || ''; });
         html = html.replace(/\u0001I(\d+)\u0002/g, function (_, idx) { return imageTokens[Number(idx)] || ''; });
@@ -2752,6 +2835,8 @@
           .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
           .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
           .replace(/`([^`]+)`/g, '$1')
+          .replace(/==(amarillo|verde|rosa|azul|naranja|morado|yellow|green|pink|blue|orange|purple):([^=\n]+)==/gi, '$2')
+          .replace(/==([^=\n]+)==/g, '$1')
           .replace(/~~([^~]+)~~/g, '$1')
           .replace(/\*\*\*([^*]+)\*\*\*/g, '$1')
           .replace(/\*\*([^*]+)\*\*/g, '$1')
@@ -4395,6 +4480,63 @@
         syncNoteContentFromSegments(note, true);
       }
 
+      const HIGHLIGHT_COLOR_MAP = {
+        amarillo: 'amarillo', yellow: 'amarillo',
+        verde: 'verde', green: 'verde',
+        rosa: 'rosa', pink: 'rosa',
+        azul: 'azul', blue: 'azul',
+        naranja: 'naranja', orange: 'naranja',
+        morado: 'morado', purple: 'morado'
+      };
+
+      function applyHighlight(rawColor) {
+        const color = HIGHLIGHT_COLOR_MAP[String(rawColor || '').toLowerCase()];
+        if (!color) return;
+        const note = getActiveNote();
+        if (!note || state.mode !== 'edit' || note.deletedAt) return;
+        const ta = getPreferredTextEditorEl();
+        if (!ta) return;
+        const segIdx = Number(ta.getAttribute('data-seg-idx'));
+        const s = ta.selectionStart, e = ta.selectionEnd, v = ta.value, sel = v.slice(s, e);
+        let rep = '', cs = s, ce = e;
+
+        if (!sel) {
+          const prefix = '==' + color + ':';
+          rep = prefix + '==';
+          cs = s + prefix.length;
+          ce = cs;
+        } else {
+          const existing = sel.match(/^==(?:(amarillo|verde|rosa|azul|naranja|morado|yellow|green|pink|blue|orange|purple):)?([\s\S]*)==$/i);
+          if (existing) {
+            const existingColor = HIGHLIGHT_COLOR_MAP[String(existing[1] || 'amarillo').toLowerCase()] || 'amarillo';
+            const inner = existing[2];
+            if (existingColor === color) {
+              rep = inner;
+              cs = s;
+              ce = s + inner.length;
+            } else {
+              const prefix = '==' + color + ':';
+              rep = prefix + inner + '==';
+              cs = s;
+              ce = s + rep.length;
+            }
+          } else {
+            const prefix = '==' + color + ':';
+            rep = prefix + sel + '==';
+            cs = s + prefix.length;
+            ce = cs + sel.length;
+          }
+        }
+
+        ta.value = v.slice(0, s) + rep + v.slice(e);
+        if (state.editorSegments[segIdx]) state.editorSegments[segIdx].value = ta.value;
+        state.activeEditorIndex = segIdx;
+        ta.focus();
+        ta.setSelectionRange(cs, ce);
+        resizeSingleTextarea(ta);
+        syncNoteContentFromSegments(note, true);
+      }
+
       /* =====================================================================
          14. EXPORTAR, IMPORTAR (COMBINAR O REEMPLAZAR) Y DESCARGAR .MD
          ===================================================================== */
@@ -4907,6 +5049,11 @@
         dom.lightboxOverlay.addEventListener('click', function (e) { if (e.target === dom.lightboxOverlay) closeLightbox(); });
 
         dom.mdToolbar.addEventListener('click', function (e) {
+          const hlBtn = e.target.closest('button[data-highlight]');
+          if (hlBtn) {
+            applyHighlight(hlBtn.getAttribute('data-highlight'));
+            return;
+          }
           const btn = e.target.closest('button[data-md]');
           if (!btn) return;
           const action = btn.getAttribute('data-md');
