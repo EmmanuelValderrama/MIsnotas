@@ -319,14 +319,42 @@
     .note-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       min-height: 34px;
-      padding: 3px 6px 3px 10px;
+      padding: 3px 6px 3px 4px;
       border-radius: 7px;
-      transition: background-color 120ms ease;
+      transition: background-color 120ms ease, opacity 120ms ease;
     }
     .note-row:hover { background: var(--bg-hover); }
     .note-row.active { background: var(--bg-active); }
+    .note-row.dragging { opacity: 0.45; }
+    .note-row.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
+    .note-row.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
+    .note-drag-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 26px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+      opacity: 0.32;
+      cursor: grab;
+      border-radius: 4px;
+      touch-action: none;
+      transition: opacity 120ms ease, color 120ms ease;
+    }
+    .note-drag-handle:active { cursor: grabbing; }
+    .note-row:hover .note-drag-handle,
+    .note-row:focus-within .note-drag-handle,
+    .note-row.active .note-drag-handle { opacity: 0.85; }
+    .note-drag-handle:hover { color: var(--text-primary); opacity: 1; }
+    .sidebar-sort-btn {
+      font-size: 11px;
+      padding: 2px 6px;
+      color: var(--accent);
+    }
+    .sidebar-sort-btn:hover { background: var(--accent-soft); color: var(--accent-hover); }
     .note-select-btn {
       flex: 1;
       min-width: 0;
@@ -1197,6 +1225,7 @@
       .app-shell.mobile-sidebar-open .sidebar-backdrop { display: block; }
       .topbar-open-sidebar { display: inline-flex; }
       .row-actions { opacity: 1; }
+      .note-drag-handle { opacity: 0.65; width: 20px; }
       .editor-image-remove { opacity: 1; }
       .icon-btn { width: 36px; height: 36px; }
       .icon-btn.small { width: 30px; height: 30px; }
@@ -1265,7 +1294,10 @@
       </div>
 
       <div class="sidebar-section-header sidebar-list-header">
-        <span><span id="sidebarListTitle">Clases</span><span id="sidebarListCount" class="sidebar-section-count"></span></span>
+        <span style="display:inline-flex;align-items:center;gap:4px;min-width:0;">
+          <span><span id="sidebarListTitle">Clases</span><span id="sidebarListCount" class="sidebar-section-count"></span></span>
+          <button id="sidebarSortBtn" class="text-action-btn sidebar-sort-btn hidden" type="button" title="Volver al orden por última edición" aria-label="Volver al orden por última edición">Recientes</button>
+        </span>
         <div style="display:flex;align-items:center;gap:4px;">
           <button id="emptyTrashBtn" class="text-action-btn danger hidden" type="button">Vaciar</button>
           <button id="newNoteBtn" class="text-action-btn" type="button">
@@ -1371,7 +1403,7 @@
             <span class="topbar-btn-label">.md</span>
           </button>
 
-          <button id="shortcutsBtn" class="topbar-btn" type="button" title="Atajos de teclado (F1 o ?)" aria-label="Ver atajos de teclado">
+          <button id="shortcutsBtn" class="topbar-btn" type="button" title="Atajos de teclado (Alt+Shift+H o ?)" aria-label="Ver atajos de teclado">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
               <line x1="6" y1="8" x2="6.01" y2="8"></line>
@@ -1444,17 +1476,17 @@
             <span class="md-tool-divider" aria-hidden="true"></span>
             <button class="md-tool-btn" type="button" data-md="bold" title="Negrita (Ctrl+B)"><strong>N</strong></button>
             <button class="md-tool-btn" type="button" data-md="italic" title="Cursiva (Ctrl+I)"><em>C</em></button>
-            <button class="md-tool-btn" type="button" data-md="strike" title="Tachado (Ctrl+Shift+X)"><s>T</s></button>
+            <button class="md-tool-btn" type="button" data-md="strike" title="Tachado (Alt+Shift+X)"><s>T</s></button>
             <span class="md-tool-divider" aria-hidden="true"></span>
             <button class="md-tool-btn" type="button" data-md="ol" title="Lista numerada (Ctrl+Shift+7)">1.</button>
             <button class="md-tool-btn" type="button" data-md="list" title="Lista con viñetas (Ctrl+Shift+8)">Lista</button>
             <button class="md-tool-btn" type="button" data-md="task" title="Lista de tareas (Ctrl+Shift+9)">Tareas</button>
             <button class="md-tool-btn" type="button" data-md="quote" title="Cita (Alt+Q)">Cita</button>
             <span class="md-tool-divider" aria-hidden="true"></span>
-            <button class="md-tool-btn" type="button" data-md="link" title="Enlace (Ctrl+Shift+L)">Enlace</button>
+            <button class="md-tool-btn" type="button" data-md="link" title="Enlace (Alt+K)">Enlace</button>
             <button class="md-tool-btn" type="button" data-md="image" title="Insertar imagen (Alt+G, o pega con Ctrl+V)">Imagen</button>
             <button class="md-tool-btn" type="button" data-md="table" title="Insertar tabla (Alt+T)">Tabla</button>
-            <button class="md-tool-btn" type="button" data-md="code" title="Código en línea (Ctrl+`)">Código</button>
+            <button class="md-tool-btn" type="button" data-md="code" title="Código en línea (Alt+Shift+C)">Código</button>
             <button class="md-tool-btn" type="button" data-md="codeblock" title="Bloque de código (Alt+C)">Bloque</button>
             <span class="md-tool-divider" aria-hidden="true"></span>
             <div class="md-hl-group" role="group" aria-label="Resaltadores de color">
@@ -1557,6 +1589,8 @@
       const SHORTCUTS_NOTE_ID = 'ayuda_atajos_teclado_v1';
       const SHORTCUTS_NOTE_TITLE = 'Atajos de teclado';
       const SHORTCUTS_META_KEY = 'shortcutsNoteSeeded';
+      const SIDEBAR_SORT_META_KEY = 'sidebarSortMode';
+      const SIDEBAR_ORDER_META_KEY = 'customNoteOrder';
       const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
 
       const TAB_ID = 'tab_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
@@ -1576,6 +1610,8 @@
         filteredNotes: [],        // Resultado actual (filtrado / buscado) para paginación
         sidebarCollapsed: false,
         mobileSidebarOpen: false,
+        sidebarSortMode: 'recent', // 'recent' (por defecto) | 'custom'
+        customNoteOrder: [],       // Orden manual de IDs de clases activas (en STORE_META)
         theme: 'dark',
         tocOpen: true,
         saveStatus: 'saved',      // 'saved' | 'saving' | 'error' | 'conflict'
@@ -1597,6 +1633,7 @@
 
       let modalResolve = null;
       let syncChannel = null;
+      let draggedNoteId = null;
 
       /* =====================================================================
          2. REFERENCIAS AL DOM
@@ -1612,6 +1649,7 @@
         searchProgress: document.getElementById('searchProgress'),
         sidebarListTitle: document.getElementById('sidebarListTitle'),
         sidebarListCount: document.getElementById('sidebarListCount'),
+        sidebarSortBtn: document.getElementById('sidebarSortBtn'),
         emptyTrashBtn: document.getElementById('emptyTrashBtn'),
         newNoteBtn: document.getElementById('newNoteBtn'),
         noteList: document.getElementById('noteList'),
@@ -1806,7 +1844,21 @@
       }
 
       function rebuildNoteMapAndSort() {
+        const useCustom = state.sidebarSortMode === 'custom' && Array.isArray(state.customNoteOrder) && state.customNoteOrder.length > 0;
+        const orderIndex = useCustom ? new Map() : null;
+        if (orderIndex) {
+          state.customNoteOrder.forEach(function (id, idx) {
+            if (typeof id === 'string' && !orderIndex.has(id)) orderIndex.set(id, idx);
+          });
+        }
         state.notes.sort(function (a, b) {
+          if (orderIndex && !a.deletedAt && !b.deletedAt) {
+            const hasA = orderIndex.has(a.id);
+            const hasB = orderIndex.has(b.id);
+            if (hasA && hasB) return orderIndex.get(a.id) - orderIndex.get(b.id);
+            // Clases nuevas (sin posición guardada) aparecen arriba por última edición
+            if (hasA !== hasB) return hasA ? 1 : -1;
+          }
           const ta = Date.parse(a.updatedAt) || 0;
           const tb = Date.parse(b.updatedAt) || 0;
           return tb - ta;
@@ -1815,6 +1867,62 @@
         state.notes.forEach(function (note) {
           state.noteMap.set(note.id, note);
         });
+      }
+
+      async function loadSidebarOrderMeta() {
+        if (!state.db) return;
+        const savedMode = await dbGetMeta(SIDEBAR_SORT_META_KEY);
+        const savedOrder = await dbGetMeta(SIDEBAR_ORDER_META_KEY);
+        if (savedMode === 'custom' && Array.isArray(savedOrder) && savedOrder.length > 0) {
+          state.sidebarSortMode = 'custom';
+          state.customNoteOrder = savedOrder.filter(function (id) { return typeof id === 'string'; });
+        } else {
+          state.sidebarSortMode = 'recent';
+          state.customNoteOrder = [];
+        }
+      }
+
+      async function reorderNote(draggedId, targetId, placeAfter) {
+        if (!draggedId || !targetId || draggedId === targetId) return;
+        const activeIds = state.notes.filter(function (n) { return !n.deletedAt; }).map(function (n) { return n.id; });
+        const fromIdx = activeIds.indexOf(draggedId);
+        const rawToIdx = activeIds.indexOf(targetId);
+        if (fromIdx === -1 || rawToIdx === -1) return;
+
+        activeIds.splice(fromIdx, 1);
+        const toIdx = activeIds.indexOf(targetId);
+        const insertAt = placeAfter ? toIdx + 1 : toIdx;
+        activeIds.splice(insertAt, 0, draggedId);
+
+        state.customNoteOrder = activeIds;
+        state.sidebarSortMode = 'custom';
+        rebuildNoteMapAndSort();
+        runSearchAndRenderSidebar(false);
+
+        if (state.db) {
+          try {
+            await dbSetMeta(SIDEBAR_ORDER_META_KEY, activeIds);
+            await dbSetMeta(SIDEBAR_SORT_META_KEY, 'custom');
+          } catch (_) {}
+        }
+        broadcastSync({ type: 'order-updated' });
+      }
+
+      async function resetSidebarSortToRecent() {
+        if (state.sidebarSortMode === 'recent') return;
+        state.sidebarSortMode = 'recent';
+        state.customNoteOrder = [];
+        rebuildNoteMapAndSort();
+        runSearchAndRenderSidebar(true);
+
+        if (state.db) {
+          try {
+            await dbSetMeta(SIDEBAR_SORT_META_KEY, 'recent');
+            await dbSetMeta(SIDEBAR_ORDER_META_KEY, []);
+          } catch (_) {}
+        }
+        broadcastSync({ type: 'order-updated' });
+        showToast('Ordenado por última edición');
       }
 
       function upsertNoteInMemory(note) {
@@ -2381,6 +2489,7 @@
           }
         }
 
+        await loadSidebarOrderMeta();
         await ensureShortcutsHelpNoteOnce(dbNotes);
         rebuildNoteMapAndSort();
         checkBackupReminder();
@@ -2475,6 +2584,10 @@
           runSearchAndRenderSidebar(false);
           renderWorkspace();
           updateCountsUi();
+        } else if (msg.type === 'order-updated') {
+          await loadSidebarOrderMeta();
+          rebuildNoteMapAndSort();
+          runSearchAndRenderSidebar(false);
         }
       }
 
@@ -3390,10 +3503,134 @@
         }, DEBOUNCE_MS);
       }
 
+      function clearDragDropClasses() {
+        dom.noteList.querySelectorAll('.note-row.dragging, .note-row.drop-before, .note-row.drop-after').forEach(function (el) {
+          el.classList.remove('dragging', 'drop-before', 'drop-after');
+        });
+      }
+
+      function createDragGripSvg() {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', '12');
+        svg.setAttribute('height', '14');
+        svg.setAttribute('viewBox', '0 0 12 14');
+        svg.setAttribute('fill', 'currentColor');
+        svg.setAttribute('aria-hidden', 'true');
+        [[4, 3], [8, 3], [4, 7], [8, 7], [4, 11], [8, 11]].forEach(function (pt) {
+          const c = document.createElementNS(ns, 'circle');
+          c.setAttribute('cx', String(pt[0]));
+          c.setAttribute('cy', String(pt[1]));
+          c.setAttribute('r', '1.2');
+          svg.appendChild(c);
+        });
+        return svg;
+      }
+
+      function bindRowDragEvents(row, handle, noteId) {
+        row.draggable = true;
+        row.addEventListener('dragstart', function (e) {
+          if (e.target && e.target.closest && e.target.closest('.row-actions')) {
+            e.preventDefault();
+            return;
+          }
+          draggedNoteId = noteId;
+          row.classList.add('dragging');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            try { e.dataTransfer.setData('text/plain', noteId); } catch (_) {}
+          }
+        });
+        row.addEventListener('dragover', function (e) {
+          if (!draggedNoteId || draggedNoteId === noteId) return;
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          const rect = row.getBoundingClientRect();
+          const placeAfter = e.clientY > rect.top + rect.height / 2;
+          row.classList.toggle('drop-before', !placeAfter);
+          row.classList.toggle('drop-after', placeAfter);
+        });
+        row.addEventListener('dragleave', function (e) {
+          if (!row.contains(e.relatedTarget)) {
+            row.classList.remove('drop-before', 'drop-after');
+          }
+        });
+        row.addEventListener('drop', function (e) {
+          if (!draggedNoteId || draggedNoteId === noteId) return;
+          e.preventDefault();
+          const rect = row.getBoundingClientRect();
+          const placeAfter = e.clientY > rect.top + rect.height / 2;
+          const srcId = draggedNoteId;
+          draggedNoteId = null;
+          clearDragDropClasses();
+          reorderNote(srcId, noteId, placeAfter);
+        });
+        row.addEventListener('dragend', function () {
+          draggedNoteId = null;
+          clearDragDropClasses();
+        });
+
+        // Soporte táctil desde el asa para celular/tablet
+        let touchTargetId = null;
+        let touchPlaceAfter = false;
+        handle.addEventListener('touchstart', function (e) {
+          if (!e.touches || e.touches.length !== 1) return;
+          draggedNoteId = noteId;
+          touchTargetId = null;
+          row.classList.add('dragging');
+        }, { passive: true });
+        handle.addEventListener('touchmove', function (e) {
+          if (!draggedNoteId || !e.touches || e.touches.length !== 1) return;
+          e.preventDefault();
+          const t = e.touches[0];
+          const el = document.elementFromPoint(t.clientX, t.clientY);
+          const targetRow = el && el.closest ? el.closest('.note-row') : null;
+          dom.noteList.querySelectorAll('.note-row.drop-before, .note-row.drop-after').forEach(function (r) {
+            r.classList.remove('drop-before', 'drop-after');
+          });
+          if (!targetRow || !dom.noteList.contains(targetRow) || targetRow.dataset.noteId === draggedNoteId) {
+            touchTargetId = null;
+            return;
+          }
+          const rect = targetRow.getBoundingClientRect();
+          touchPlaceAfter = t.clientY > rect.top + rect.height / 2;
+          touchTargetId = targetRow.dataset.noteId;
+          targetRow.classList.toggle('drop-before', !touchPlaceAfter);
+          targetRow.classList.toggle('drop-after', touchPlaceAfter);
+        }, { passive: false });
+        handle.addEventListener('touchend', function () {
+          const srcId = draggedNoteId;
+          const dstId = touchTargetId;
+          const after = touchPlaceAfter;
+          draggedNoteId = null;
+          touchTargetId = null;
+          clearDragDropClasses();
+          if (srcId && dstId && srcId !== dstId) {
+            reorderNote(srcId, dstId, after);
+          }
+        });
+        handle.addEventListener('touchcancel', function () {
+          draggedNoteId = null;
+          touchTargetId = null;
+          clearDragDropClasses();
+        });
+      }
+
       function buildNoteRowElement(note, showTrash, normalizedQuery) {
         const row = document.createElement('div');
         row.className = 'note-row' + (note.id === state.activeNoteId ? ' active' : '');
         row.dataset.noteId = note.id;
+
+        const canReorder = !showTrash && !normalizedQuery;
+        if (canReorder) {
+          const handle = document.createElement('span');
+          handle.className = 'note-drag-handle';
+          handle.title = 'Arrastrar para reordenar';
+          handle.setAttribute('aria-hidden', 'true');
+          handle.appendChild(createDragGripSvg());
+          row.appendChild(handle);
+          bindRowDragEvents(row, handle, note.id);
+        }
 
         const selectBtn = document.createElement('button');
         selectBtn.type = 'button';
@@ -3454,6 +3691,7 @@
 
         dom.sidebarListTitle.textContent = showTrash ? 'Papelera' : 'Clases';
         dom.sidebarListCount.textContent = total > 0 ? ' (' + total + ')' : '';
+        dom.sidebarSortBtn.classList.toggle('hidden', showTrash || state.sidebarSortMode !== 'custom');
         dom.newNoteBtn.classList.toggle('hidden', showTrash);
         dom.emptyTrashBtn.classList.toggle('hidden', !showTrash || total === 0);
         dom.tagsSection.classList.toggle('hidden', showTrash);
@@ -5506,12 +5744,12 @@
           groupLabel: 'Atajos generales',
           label: 'Ayuda de atajos',
           description: 'Abre esta ventana con la lista completa (? solo funciona cuando no estás escribiendo).',
-          combo: 'F1 o ?',
+          combo: 'Alt+Shift+H o ?',
           scope: 'global',
           tooltipEl: function () { return dom.shortcutsBtn; },
           tooltipBase: 'Atajos de teclado',
           match: function (e, ctx) {
-            if ((e.code === 'F1' || e.key === 'F1') && !e.altKey && !e.shiftKey && !ctx.mod) return true;
+            if (e.altKey && e.shiftKey && !ctx.mod && e.code === 'KeyH') return true;
             return e.key === '?' && !e.altKey && !ctx.mod && !ctx.inTextInput;
           },
           run: function () { openShortcutsModal(); }
@@ -5564,12 +5802,11 @@
           groupLabel: 'Atajos del editor',
           label: 'Tachado',
           description: 'Envuelve el texto seleccionado con ~~tachado~~.',
-          combo: 'Ctrl+Shift+X',
-          macCombo: 'Cmd+Shift+X',
+          combo: 'Alt+Shift+X',
           scope: 'editor',
           mdAction: 'strike',
           tooltipBase: 'Tachado',
-          match: function (e, ctx) { return hasEditorKey(e, ctx) && ctx.mod && e.shiftKey && !e.altKey && e.code === 'KeyX'; },
+          match: function (e, ctx) { return hasEditorKey(e, ctx) && e.altKey && e.shiftKey && !ctx.mod && e.code === 'KeyX'; },
           run: function () { applyMarkdownFormat('strike'); }
         },
         {
@@ -5672,12 +5909,11 @@
           groupLabel: 'Atajos del editor',
           label: 'Enlace',
           description: 'Inserta la plantilla de enlace [texto](https://).',
-          combo: 'Ctrl+Shift+L',
-          macCombo: 'Cmd+Shift+L',
+          combo: 'Alt+K',
           scope: 'editor',
           mdAction: 'link',
           tooltipBase: 'Enlace',
-          match: function (e, ctx) { return hasEditorKey(e, ctx) && ctx.mod && e.shiftKey && !e.altKey && e.code === 'KeyL'; },
+          match: function (e, ctx) { return hasEditorKey(e, ctx) && e.altKey && !e.shiftKey && !ctx.mod && e.code === 'KeyK'; },
           run: function () { applyMarkdownFormat('link'); }
         },
         {
@@ -5686,13 +5922,12 @@
           groupLabel: 'Atajos del editor',
           label: 'Código en línea',
           description: 'Envuelve el texto seleccionado con acentos graves.',
-          combo: 'Ctrl+`',
-          macCombo: 'Cmd+`',
+          combo: 'Alt+Shift+C',
           scope: 'editor',
           mdAction: 'code',
           tooltipBase: 'Código en línea',
           match: function (e, ctx) {
-            return hasEditorKey(e, ctx) && ctx.mod && !e.altKey && !e.shiftKey && (e.code === 'Backquote' || e.key === '`');
+            return hasEditorKey(e, ctx) && e.altKey && e.shiftKey && !ctx.mod && e.code === 'KeyC';
           },
           run: function () { applyMarkdownFormat('code'); }
         },
@@ -5817,7 +6052,8 @@
           '## Notas útiles',
           '',
           '- Puedes editar, etiquetar, mover a la papelera o eliminar esta clase con total libertad: no se volverá a crear automáticamente.',
-          '- Si un navegador o sistema operativo en Linux ya reserva alguna combinación (por ejemplo, `F1` para la ayuda del navegador o `Ctrl+Shift+X`), también tienes el botón **Atajos** en la barra superior y el botón correspondiente en la barra de formato.'
+          '- Los atajos se ajustaron para evitar conflictos con Brave Origin en Linux Debian, extensiones comunes y teclados latinoamericanos. Si en tu equipo Brave captura `Ctrl+K` o `Ctrl+E` (búsqueda en la barra de direcciones), puedes ajustar sus atajos en `brave://settings/system/shortcuts` o usar los botones visibles de la app.',
+          '- También tienes el botón **Atajos** en la barra superior y cada botón de formato muestra su combinación al pasar el cursor.'
         );
         return lines.join('\n');
       }
@@ -6023,6 +6259,7 @@
         dom.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
 
         dom.newNoteBtn.addEventListener('click', createNote);
+        dom.sidebarSortBtn.addEventListener('click', resetSidebarSortToRecent);
         dom.emptyTrashBtn.addEventListener('click', emptyTrash);
         dom.trashToggleBtn.addEventListener('click', function () {
           state.view = state.view === 'trash' ? 'notes' : 'trash';
