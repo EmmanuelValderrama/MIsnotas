@@ -10,7 +10,13 @@
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#1d201f" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d201f'/%3E%3Cpath d='M9 7h10l4 4v14a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z' fill='none' stroke='%23ef3054' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12 15h8M12 19h8M12 23h5' stroke='%23f0ebd8' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Apuntes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <style>
     /* =====================================================================
        1. VARIABLES DE TEMA (Modo oscuro por defecto + modo claro)
@@ -722,10 +728,67 @@
     .markdown-preview p { margin: 0 0 1em; }
     .markdown-preview strong { font-weight: 700; }
     .markdown-preview em { font-style: italic; }
+    .markdown-preview del { text-decoration: line-through; color: var(--text-muted); }
     .markdown-preview a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
     .markdown-preview a:hover { color: var(--accent-hover); }
     .markdown-preview ul, .markdown-preview ol { margin: 0 0 1.1em; padding-left: 1.55em; }
     .markdown-preview li { margin: 0.3em 0; }
+    .markdown-preview li.task-list-item {
+      position: relative;
+      list-style: none;
+      margin-left: -1.1em;
+      padding-left: 1.5em;
+    }
+    .markdown-preview li.task-list-item > ul,
+    .markdown-preview li.task-list-item > ol { margin-top: 0.35em; margin-bottom: 0.25em; }
+    .markdown-preview .task-checkbox {
+      position: absolute;
+      left: 0;
+      top: 0.32em;
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: default;
+    }
+    .markdown-preview li.task-list-item.checked > .task-text { color: var(--text-muted); }
+    .markdown-preview .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 0 0 1.25em;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-canvas);
+    }
+    .markdown-preview table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92em;
+      line-height: 1.5;
+    }
+    .markdown-preview th,
+    .markdown-preview td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      min-width: 84px;
+    }
+    .markdown-preview th:last-child,
+    .markdown-preview td:last-child { border-right: none; }
+    .markdown-preview tbody tr:last-child td { border-bottom: none; }
+    .markdown-preview thead th {
+      background: var(--bg-sidebar);
+      color: var(--text-primary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .markdown-preview tbody tr:hover td { background: var(--bg-hover); }
+    .markdown-preview .align-center { text-align: center; }
+    .markdown-preview .align-right { text-align: right; }
     .markdown-preview blockquote {
       margin: 0 0 1.1em; padding: 12px 16px; background: var(--bg-sidebar);
       border: 1px solid var(--border); border-radius: 8px; color: var(--text-secondary);
@@ -877,10 +940,20 @@
       .icon-btn { width: 36px; height: 36px; }
       .icon-btn.small { width: 30px; height: 30px; }
       .topbar { padding: 0 10px; gap: 6px; }
+      .breadcrumb { display: none; }
       .save-status-text, .topbar-btn-label { display: none; }
       .topbar-btn { padding: 0 8px; }
       .mode-btn { padding: 0 9px; }
       .editor-container { padding: 20px 18px 64px; }
+      .md-toolbar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .md-toolbar::-webkit-scrollbar { display: none; }
+      .md-tool-btn, .md-tool-divider { flex-shrink: 0; }
       .note-toc-toggle { min-height: 42px; }
       .note-toc-link { padding-top: 7px; padding-bottom: 7px; }
       .note-toc-item.level-2 .note-toc-link { padding-left: 20px; }
@@ -971,6 +1044,15 @@
               <span id="trashToggleLabel">Papelera</span>
             </span>
             <span id="trashCount" class="tag-filter-count">0</span>
+          </button>
+          <button id="installAppBtn" class="trash-toggle-btn hidden" type="button" title="Instalar app para usar sin conexión">
+            <span class="trash-toggle-left">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+              <span>Instalar app</span>
+            </span>
           </button>
         </section>
       </div>
@@ -1190,7 +1272,8 @@
         saveTimer: null,
         searchTimer: null,
         previewTimer: null,
-        searchToken: 0
+        searchToken: 0,
+        storagePersisted: null    // true | false | 'unsupported'
       };
 
       let modalResolve = null;
@@ -1220,6 +1303,7 @@
         trashToggleBtn: document.getElementById('trashToggleBtn'),
         trashToggleLabel: document.getElementById('trashToggleLabel'),
         trashCount: document.getElementById('trashCount'),
+        installAppBtn: document.getElementById('installAppBtn'),
         exportJsonBtn: document.getElementById('exportJsonBtn'),
         importJsonBtn: document.getElementById('importJsonBtn'),
         importFileInput: document.getElementById('importFileInput'),
@@ -2410,6 +2494,7 @@
           return '\u0001L' + idx + '\u0002';
         });
 
+        html = html.replace(/~~([^~\n]+)~~/g, '<del>$1</del>');
         html = html.replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>');
         html = html.replace(/(^|[\s(])___([^_]+)___(?=$|[\s).,!?;:])/g, '$1<strong><em>$2</em></strong>');
         html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
@@ -2423,29 +2508,44 @@
         return html;
       }
 
+      function renderListItemContent(item) {
+        if (item.type === 'ul') {
+          const taskMatch = String(item.text || '').match(/^\[( |x|X)\]\s+(.*)$/);
+          if (taskMatch) {
+            const checked = taskMatch[1].toLowerCase() === 'x';
+            return {
+              attrs: ' class="task-list-item' + (checked ? ' checked' : '') + '"',
+              html: '<input type="checkbox" class="task-checkbox" disabled' + (checked ? ' checked' : '') + ' aria-label="' + (checked ? 'Tarea completada' : 'Tarea pendiente') + '" /><span class="task-text">' + parseInlineMarkdown(taskMatch[2]) + '</span>'
+            };
+          }
+        }
+        return { attrs: '', html: parseInlineMarkdown(item.text) };
+      }
+
       function renderListBlock(items) {
         let html = '';
         const stack = [];
         function closeTop() { const top = stack.pop(); if (top) html += '</li></' + top.type + '>'; }
         items.forEach(function (item) {
+          const rendered = renderListItemContent(item);
           if (stack.length === 0) {
             stack.push({ type: item.type, indent: item.indent });
-            html += '<' + item.type + '><li>' + parseInlineMarkdown(item.text);
+            html += '<' + item.type + '><li' + rendered.attrs + '>' + rendered.html;
             return;
           }
           let current = stack[stack.length - 1];
           if (item.indent > current.indent) {
             stack.push({ type: item.type, indent: item.indent });
-            html += '<' + item.type + '><li>' + parseInlineMarkdown(item.text);
+            html += '<' + item.type + '><li' + rendered.attrs + '>' + rendered.html;
           } else {
             while (stack.length > 0 && item.indent < stack[stack.length - 1].indent) closeTop();
             current = stack[stack.length - 1];
             if (!current || current.type !== item.type) {
               if (current) closeTop();
               stack.push({ type: item.type, indent: item.indent });
-              html += '<' + item.type + '><li>' + parseInlineMarkdown(item.text);
+              html += '<' + item.type + '><li' + rendered.attrs + '>' + rendered.html;
             } else {
-              html += '</li><li>' + parseInlineMarkdown(item.text);
+              html += '</li><li' + rendered.attrs + '>' + rendered.html;
             }
           }
         });
@@ -2453,11 +2553,96 @@
         return html;
       }
 
+      function hasUnescapedPipe(line) {
+        const str = String(line || '');
+        for (let i = 0; i < str.length; i++) {
+          if (str[i] === '\\') { i++; continue; }
+          if (str[i] === '|') return true;
+        }
+        return false;
+      }
+
+      function splitTableRow(line) {
+        let str = String(line || '').trim();
+        if (str.startsWith('|')) str = str.slice(1);
+        if (str.endsWith('|')) {
+          let backslashes = 0;
+          for (let j = str.length - 2; j >= 0 && str[j] === '\\'; j--) backslashes++;
+          if (backslashes % 2 === 0) str = str.slice(0, -1);
+        }
+        const cells = [];
+        let current = '';
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          if (ch === '\\' && i + 1 < str.length && str[i + 1] === '|') {
+            current += '|';
+            i++;
+          } else if (ch === '|') {
+            cells.push(current.trim());
+            current = '';
+          } else {
+            current += ch;
+          }
+        }
+        cells.push(current.trim());
+        return cells;
+      }
+
+      function isTableSeparatorLine(line) {
+        const trimmed = String(line || '').trim();
+        if (!trimmed || !hasUnescapedPipe(trimmed)) return false;
+        return /^\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)+\|?$/.test(trimmed) ||
+          /^\|\s*:?-{3,}:?\s*\|$/.test(trimmed);
+      }
+
+      function isTableStart(lines, index) {
+        if (index + 1 >= lines.length) return false;
+        const headerLine = lines[index];
+        const sepLine = lines[index + 1];
+        if (!hasUnescapedPipe(headerLine) || !isTableSeparatorLine(sepLine)) return false;
+        const headers = splitTableRow(headerLine);
+        const seps = splitTableRow(sepLine);
+        return headers.length > 0 && headers.length === seps.length;
+      }
+
+      function parseTableAlignments(sepCells) {
+        return sepCells.map(function (cell) {
+          const c = cell.trim();
+          const left = c.startsWith(':');
+          const right = c.endsWith(':');
+          if (left && right) return 'align-center';
+          if (right) return 'align-right';
+          return '';
+        });
+      }
+
+      function renderTableBlock(headerCells, alignments, bodyRows) {
+        const colCount = headerCells.length;
+        const headHtml = '<thead><tr>' + headerCells.map(function (cell, idx) {
+          const cls = alignments[idx] ? ' class="' + alignments[idx] + '"' : '';
+          return '<th' + cls + '>' + parseInlineMarkdown(cell) + '</th>';
+        }).join('') + '</tr></thead>';
+
+        let bodyHtml = '';
+        if (bodyRows.length > 0) {
+          bodyHtml = '<tbody>' + bodyRows.map(function (row) {
+            let cellsHtml = '';
+            for (let c = 0; c < colCount; c++) {
+              const cls = alignments[c] ? ' class="' + alignments[c] + '"' : '';
+              cellsHtml += '<td' + cls + '>' + parseInlineMarkdown(c < row.length ? row[c] : '') + '</td>';
+            }
+            return '<tr>' + cellsHtml + '</tr>';
+          }).join('') + '</tbody>';
+        }
+        return '<div class="table-wrap"><table>' + headHtml + bodyHtml + '</table></div>';
+      }
+
       function stripInlineMarkdownForToc(rawText) {
         return String(rawText || '')
           .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
           .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
           .replace(/`([^`]+)`/g, '$1')
+          .replace(/~~([^~]+)~~/g, '$1')
           .replace(/\*\*\*([^*]+)\*\*\*/g, '$1')
           .replace(/\*\*([^*]+)\*\*/g, '$1')
           .replace(/\*([^*]+)\*/g, '$1')
@@ -2524,6 +2709,21 @@
             output.push('<blockquote>' + renderMarkdownWithToc(qLines.join('\n'), null).html + '</blockquote>');
             continue;
           }
+          if (isTableStart(lines, i)) {
+            const headerCells = splitTableRow(lines[i]);
+            const alignments = parseTableAlignments(splitTableRow(lines[i + 1]));
+            i += 2;
+            const bodyRows = [];
+            while (
+              i < lines.length && lines[i].trim() !== '' &&
+              !/^(`{3,})/.test(lines[i]) && hasUnescapedPipe(lines[i])
+            ) {
+              bodyRows.push(splitTableRow(lines[i]));
+              i++;
+            }
+            output.push(renderTableBlock(headerCells, alignments, bodyRows));
+            continue;
+          }
           const listMatch = line.match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/);
           if (listMatch) {
             const items = [];
@@ -2541,7 +2741,8 @@
             i < lines.length && lines[i].trim() !== '' &&
             !/^(`{3,})/.test(lines[i]) && !/^(#{1,6})\s+/.test(lines[i]) &&
             !/^\s*(?:---+|\*\*\*+|___+)\s*$/.test(lines[i]) &&
-            !/^>\s?/.test(lines[i]) && !/^(\s*)([-*+]|\d+\.)\s+/.test(lines[i])
+            !/^>\s?/.test(lines[i]) && !/^(\s*)([-*+]|\d+\.)\s+/.test(lines[i]) &&
+            !isTableStart(lines, i)
           ) {
             pLines.push(parseInlineMarkdown(lines[i]));
             i++;
@@ -4104,16 +4305,120 @@
       }
 
       /* =====================================================================
-         17. INICIALIZACIÓN
+         17. INICIALIZACIÓN Y ALMACENAMIENTO PERSISTENTE
          ===================================================================== */
+      async function requestPersistentStorage() {
+        try {
+          if (!navigator.storage || typeof navigator.storage.persist !== 'function') {
+            state.storagePersisted = 'unsupported';
+            return { supported: false, persisted: false };
+          }
+          if (typeof navigator.storage.persisted === 'function') {
+            const alreadyPersisted = await navigator.storage.persisted();
+            if (alreadyPersisted) {
+              state.storagePersisted = true;
+              return { supported: true, persisted: true };
+            }
+          }
+          const granted = await navigator.storage.persist();
+          state.storagePersisted = Boolean(granted);
+          return { supported: true, persisted: Boolean(granted) };
+        } catch (_) {
+          state.storagePersisted = false;
+          return { supported: true, persisted: false, error: true };
+        }
+      }
+
+      function isRunningStandalone() {
+        try {
+          return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+            window.navigator.standalone === true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function isIosSafari() {
+        const ua = navigator.userAgent || '';
+        const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isSafari = /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+        return isIos && isSafari;
+      }
+
+      function initPwaInstall() {
+        if (!dom.installAppBtn || isRunningStandalone()) return;
+        let deferredPrompt = null;
+
+        if (isIosSafari()) {
+          dom.installAppBtn.classList.remove('hidden');
+        }
+
+        window.addEventListener('beforeinstallprompt', function (event) {
+          event.preventDefault();
+          deferredPrompt = event;
+          dom.installAppBtn.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', function () {
+          deferredPrompt = null;
+          dom.installAppBtn.classList.add('hidden');
+          showToast('Apuntes instalada correctamente.', 'success');
+        });
+
+        dom.installAppBtn.addEventListener('click', async function () {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            try { await deferredPrompt.userChoice; } catch (_) {}
+            deferredPrompt = null;
+            dom.installAppBtn.classList.add('hidden');
+            return;
+          }
+          if (isIosSafari()) {
+            await openModal({
+              title: 'Instalar Apuntes en iPhone/iPad',
+              message: 'Toca el botón Compartir en Safari y selecciona «Añadir a pantalla de inicio» para abrir tus apuntes sin conexión.',
+              buttons: [{ label: 'Entendido', value: true, className: 'btn btn-primary', submit: true }]
+            });
+          }
+        });
+      }
+
+      function registerServiceWorker() {
+        if (!('serviceWorker' in navigator)) return;
+        const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (location.protocol !== 'https:' && !isLocal) return;
+
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        let refreshing = false;
+
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (!hadController || refreshing) return;
+          refreshing = true;
+          flushPendingSave();
+          showToast('Nueva versión lista. Actualizando…');
+          setTimeout(function () { window.location.reload(); }, 450);
+        });
+
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (registration) {
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') {
+              registration.update().catch(function () {});
+            }
+          });
+        }).catch(function () {});
+      }
+
       async function init() {
         loadTheme();
         setSaveStatus('saved');
         initCrossTabSync();
         bindEvents();
+        initPwaInstall();
         await loadInitialData();
         runSearchAndRenderSidebar(true);
         renderWorkspace();
+        requestPersistentStorage();
+        registerServiceWorker();
       }
 
       init();
