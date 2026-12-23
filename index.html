@@ -652,10 +652,9 @@
     .md-tool-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
     .md-tool-divider { width: 1px; height: 16px; background: var(--border); margin: 0 4px; }
 
-    .note-textarea {
-      flex: 1;
+    .note-textarea,
+    .editor-segment-textarea {
       width: 100%;
-      min-height: 440px;
       resize: none;
       border: none;
       background: transparent;
@@ -666,10 +665,109 @@
       padding: 0;
       tab-size: 2;
       overflow-y: hidden;
+      display: block;
     }
-    .note-textarea::placeholder { color: var(--text-muted); }
-    .note-textarea:focus { outline: none; }
-    .note-textarea.drag-over { outline: 2px dashed var(--accent); outline-offset: 8px; border-radius: 8px; }
+    .note-textarea,
+    .editor-segment-textarea.solo { flex: 1; min-height: 440px; }
+    .editor-segment-textarea.compact { min-height: 1.72em; }
+    .editor-segment-textarea.trailing { min-height: 180px; padding-top: 4px; }
+    .note-textarea::placeholder,
+    .editor-segment-textarea::placeholder { color: var(--text-muted); }
+    .note-textarea:focus,
+    .editor-segment-textarea:focus { outline: none; }
+    .note-textarea.drag-over,
+    .note-editor-blocks.drag-over { outline: 2px dashed var(--accent); outline-offset: 8px; border-radius: 8px; }
+
+    .note-editor-blocks {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 440px;
+      cursor: text;
+    }
+    .editor-image-block {
+      margin: 4px 0 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .editor-image-link-input {
+      width: 100%;
+      resize: none;
+      overflow: hidden;
+      border: none;
+      border-left: 2px solid var(--border-strong);
+      border-radius: 0 6px 6px 0;
+      background: var(--bg-sidebar);
+      color: var(--text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 4px 10px;
+      tab-size: 2;
+      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    }
+    .editor-image-link-input:focus {
+      outline: none;
+      border-left-color: var(--accent);
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+    .editor-image-preview-list {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      max-width: 100%;
+    }
+    .editor-image-figure {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+    }
+    .editor-image-figure img {
+      display: block;
+      max-width: 100%;
+      max-height: 460px;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-code);
+      cursor: zoom-in;
+    }
+    .editor-image-remove {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: rgba(18, 18, 22, 0.78);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      line-height: 1;
+      opacity: 0;
+      transition: opacity 140ms ease, background-color 140ms ease;
+    }
+    .editor-image-figure:hover .editor-image-remove,
+    .editor-image-figure:focus-within .editor-image-remove { opacity: 1; }
+    .editor-image-remove:hover { background: var(--danger); }
+    .editor-image-missing {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--border-strong);
+      background: var(--bg-sidebar);
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
 
     /* =====================================================================
        5. TABLA DE CONTENIDO, VISTA PREVIA MARKDOWN, CÓDIGO E IMÁGENES
@@ -937,6 +1035,7 @@
       .app-shell.mobile-sidebar-open .sidebar-backdrop { display: block; }
       .topbar-open-sidebar { display: inline-flex; }
       .row-actions { opacity: 1; }
+      .editor-image-remove { opacity: 1; }
       .icon-btn { width: 36px; height: 36px; }
       .icon-btn.small { width: 30px; height: 30px; }
       .topbar { padding: 0 10px; gap: 6px; }
@@ -1177,7 +1276,7 @@
             <input id="insertImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple class="hidden" aria-hidden="true" />
           </div>
 
-          <textarea id="noteContentInput" class="note-textarea" placeholder="Escribe tu nota en Markdown...&#10;&#10;Puedes pegar capturas o imágenes con Ctrl+V, o arrastrarlas aquí." aria-label="Contenido de la nota en Markdown"></textarea>
+          <div id="noteEditorBlocks" class="note-editor-blocks" aria-label="Editor de contenido en Markdown"></div>
           <div id="noteImagesStrip" class="note-images-strip hidden" aria-label="Imágenes adjuntas en esta nota"></div>
           <nav id="noteToc" class="note-toc hidden" aria-label="Tabla de contenido"></nav>
           <article id="noteContentPreview" class="markdown-preview hidden"></article>
@@ -1273,7 +1372,11 @@
         searchTimer: null,
         previewTimer: null,
         searchToken: 0,
-        storagePersisted: null    // true | false | 'unsupported'
+        storagePersisted: null,   // true | false | 'unsupported'
+        editorSegments: [],       // Segmentos intercalados texto / línea-con-imagen
+        activeEditorIndex: -1,    // Índice del bloque enfocado en el editor
+        editorRenderedNoteId: null,
+        editorRenderedKey: ''
       };
 
       let modalResolve = null;
@@ -1334,7 +1437,7 @@
         noteStats: document.getElementById('noteStats'),
         mdToolbar: document.getElementById('mdToolbar'),
         insertImageInput: document.getElementById('insertImageInput'),
-        noteContentInput: document.getElementById('noteContentInput'),
+        noteEditorBlocks: document.getElementById('noteEditorBlocks'),
         noteImagesStrip: document.getElementById('noteImagesStrip'),
         noteToc: document.getElementById('noteToc'),
         noteContentPreview: document.getElementById('noteContentPreview'),
@@ -3163,7 +3266,7 @@
         broadcastSync({ type: 'note-updated', noteId: saveRes.note.id, rev: saveRes.note.rev });
         runSearchAndRenderSidebar(false);
         renderWorkspace();
-        dom.noteContentInput.focus();
+        focusEditorAtGlobalOffset(0, 0);
       }
 
       async function renameNote(noteId) {
@@ -3435,10 +3538,513 @@
         dom.noteStats.textContent = parts.join(' · ');
       }
 
+      function extractLineImages(line) {
+        const results = [];
+        const regex = /!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g;
+        let match;
+        while ((match = regex.exec(String(line || ''))) !== null) {
+          const alt = match[1].trim();
+          const rawSrc = match[2].trim();
+          const localMatch = rawSrc.match(/^img:\/\/([a-zA-Z0-9_-]+)$/);
+          if (localMatch) {
+            const id = localMatch[1];
+            const imgObj = state.images[id];
+            const valid = Boolean(imgObj && isSafeImageDataUrl(imgObj.dataUrl));
+            results.push({
+              alt: alt || (imgObj && imgObj.name) || 'Imagen',
+              src: rawSrc,
+              localId: id,
+              dataUrl: valid ? imgObj.dataUrl : '',
+              isMissing: !valid,
+              isExternal: false
+            });
+            continue;
+          }
+          const safeUrl = sanitizeUrl(rawSrc);
+          if (safeUrl && /^https?:\/\//i.test(safeUrl)) {
+            results.push({
+              alt: alt || 'Imagen',
+              src: safeUrl,
+              localId: null,
+              dataUrl: safeUrl,
+              isMissing: false,
+              isExternal: true
+            });
+          }
+        }
+        return results;
+      }
+
+      function parseEditorSegments(rawContent) {
+        const lines = String(rawContent || '').replace(/\r\n?/g, '\n').split('\n');
+        const segments = [];
+        let textBuf = [];
+        let inFence = false;
+        let fenceMarker = '';
+
+        function flushTextBuf() {
+          if (textBuf.length > 0) {
+            segments.push({ type: 'text', value: textBuf.join('\n'), virtual: false });
+            textBuf = [];
+          }
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const fenceMatch = line.match(/^(`{3,})\s*([^\s`]*)\s*$/);
+          if (!inFence && fenceMatch) {
+            inFence = true;
+            fenceMarker = fenceMatch[1];
+            textBuf.push(line);
+            continue;
+          }
+          if (inFence) {
+            textBuf.push(line);
+            if (line.trim().startsWith(fenceMarker)) {
+              inFence = false;
+              fenceMarker = '';
+            }
+            continue;
+          }
+
+          const imgs = extractLineImages(line);
+          if (imgs.length > 0) {
+            flushTextBuf();
+            if (segments.length === 0 || segments[segments.length - 1].type !== 'text') {
+              segments.push({ type: 'text', value: '', virtual: true });
+            }
+            segments.push({ type: 'image-line', value: line, images: imgs });
+          } else {
+            textBuf.push(line);
+          }
+        }
+
+        flushTextBuf();
+        if (segments.length === 0) {
+          segments.push({ type: 'text', value: '', virtual: false });
+        } else if (segments[segments.length - 1].type !== 'text') {
+          segments.push({ type: 'text', value: '', virtual: true });
+        }
+        return segments;
+      }
+
+      function serializeEditorSegments(segments) {
+        const parts = [];
+        for (let i = 0; i < segments.length; i++) {
+          const seg = segments[i];
+          if (seg.type === 'text' && seg.virtual && seg.value === '') continue;
+          parts.push(seg.value);
+        }
+        return parts.join('\n');
+      }
+
+      function getEditorStructureKey(segments) {
+        return segments.map(function (seg) {
+          if (seg.type !== 'image-line') return 'T';
+          return 'I:' + seg.images.map(function (im) {
+            return (im.localId || im.src) + (im.isMissing ? '?' : '');
+          }).join(',');
+        }).join('|');
+      }
+
+      function getEditorSegmentElements() {
+        return Array.from(dom.noteEditorBlocks.querySelectorAll('[data-seg-idx]'));
+      }
+
+      function getEditorInputElByIndex(idx) {
+        return dom.noteEditorBlocks.querySelector('[data-seg-idx="' + idx + '"]');
+      }
+
+      function getActiveEditorEl() {
+        const active = document.activeElement;
+        if (active && dom.noteEditorBlocks.contains(active) && active.hasAttribute('data-seg-idx')) {
+          return active;
+        }
+        if (state.activeEditorIndex >= 0) {
+          const remembered = getEditorInputElByIndex(state.activeEditorIndex);
+          if (remembered) return remembered;
+        }
+        const all = getEditorSegmentElements();
+        return all.length > 0 ? all[all.length - 1] : null;
+      }
+
+      function getPreferredTextEditorEl() {
+        const active = getActiveEditorEl();
+        if (active && active.classList.contains('editor-segment-textarea')) return active;
+        const textareas = Array.from(dom.noteEditorBlocks.querySelectorAll('.editor-segment-textarea'));
+        return textareas.length > 0 ? textareas[textareas.length - 1] : null;
+      }
+
+      function getGlobalSelectionFromEditor() {
+        const segs = state.editorSegments;
+        if (!segs || segs.length === 0) return { start: 0, end: 0 };
+        const el = getActiveEditorEl();
+        const targetIdx = el ? Number(el.getAttribute('data-seg-idx')) : segs.length - 1;
+        const localStart = el ? (el.selectionStart || 0) : 0;
+        const localEnd = el ? (el.selectionEnd || 0) : 0;
+
+        let offset = 0;
+        let emittedCount = 0;
+        for (let i = 0; i < segs.length; i++) {
+          const seg = segs[i];
+          const emitted = !(seg.type === 'text' && seg.virtual && seg.value === '');
+          if (i === targetIdx) {
+            const base = emitted ? (emittedCount > 0 ? offset + 1 : offset) : (emittedCount > 0 ? offset + 1 : 0);
+            if (!emitted) {
+              return { start: base, end: base };
+            }
+            return { start: base + localStart, end: base + localEnd };
+          }
+          if (emitted) {
+            offset = emittedCount > 0 ? offset + 1 + seg.value.length : seg.value.length;
+            emittedCount++;
+          }
+        }
+        return { start: offset, end: offset };
+      }
+
+      function resolveGlobalOffsetToSegment(globalOffset) {
+        const segs = state.editorSegments;
+        if (!segs || segs.length === 0) return { index: 0, offset: 0 };
+        const target = Math.max(0, Number(globalOffset) || 0);
+        let offset = 0;
+        let emittedCount = 0;
+        let lastEmittedIdx = -1;
+
+        for (let i = 0; i < segs.length; i++) {
+          const seg = segs[i];
+          const emitted = !(seg.type === 'text' && seg.virtual && seg.value === '');
+          if (!emitted) continue;
+          const segStart = emittedCount > 0 ? offset + 1 : offset;
+          const segEnd = segStart + seg.value.length;
+          if (target <= segEnd) {
+            return { index: i, offset: Math.max(0, target - segStart) };
+          }
+          offset = segEnd;
+          emittedCount++;
+          lastEmittedIdx = i;
+        }
+        const fallbackIdx = lastEmittedIdx >= 0 ? lastEmittedIdx : segs.length - 1;
+        return { index: fallbackIdx, offset: segs[fallbackIdx].value.length };
+      }
+
+      function focusEditorAtGlobalOffset(globalStart, globalEnd) {
+        const startPos = resolveGlobalOffsetToSegment(globalStart);
+        const endPos = resolveGlobalOffsetToSegment(globalEnd !== undefined ? globalEnd : globalStart);
+        const el = getEditorInputElByIndex(startPos.index);
+        if (!el) return;
+        state.activeEditorIndex = startPos.index;
+        el.focus();
+        const len = el.value.length;
+        const s = Math.min(startPos.offset, len);
+        const e = endPos.index === startPos.index ? Math.min(endPos.offset, len) : s;
+        try { el.setSelectionRange(s, e); } catch (_) {}
+      }
+
+      function focusEditorSegment(segIdx, offset) {
+        const el = getEditorInputElByIndex(segIdx);
+        if (!el) return;
+        state.activeEditorIndex = segIdx;
+        el.focus();
+        const pos = offset === 'end' ? el.value.length : Math.max(0, Math.min(Number(offset) || 0, el.value.length));
+        try { el.setSelectionRange(pos, pos); } catch (_) {}
+      }
+
+      function resizeSingleTextarea(el) {
+        if (!el) return;
+        el.style.height = 'auto';
+        if (el.classList.contains('solo')) {
+          el.style.height = Math.max(440, el.scrollHeight) + 'px';
+        } else if (el.classList.contains('trailing')) {
+          el.style.height = Math.max(180, el.scrollHeight) + 'px';
+        } else {
+          el.style.height = Math.max(24, el.scrollHeight) + 'px';
+        }
+      }
+
       function autoResizeTextarea() {
-        const ta = dom.noteContentInput;
-        ta.style.height = 'auto';
-        ta.style.height = Math.max(440, ta.scrollHeight) + 'px';
+        const inputs = dom.noteEditorBlocks.querySelectorAll('.editor-segment-textarea, .editor-image-link-input');
+        inputs.forEach(resizeSingleTextarea);
+      }
+
+      function syncNoteContentFromSegments(note, updateStats) {
+        if (!note) return;
+        note.content = serializeEditorSegments(state.editorSegments);
+        note.updatedAt = new Date().toISOString();
+        indexSingleNote(note);
+        scheduleAutosave(note.id);
+        if (updateStats) renderNoteStats(note);
+      }
+
+      function rebuildInlineEditor(note, options) {
+        const opts = options || {};
+        if (!note) {
+          dom.noteEditorBlocks.innerHTML = '';
+          state.editorSegments = [];
+          state.editorRenderedNoteId = null;
+          state.editorRenderedKey = '';
+          return;
+        }
+        const savedSel = opts.preserveSelection ? getGlobalSelectionFromEditor() : null;
+        const segments = parseEditorSegments(note.content);
+        const key = getEditorStructureKey(segments);
+        const hasImages = segments.some(function (s) { return s.type === 'image-line'; });
+
+        state.editorSegments = segments;
+        state.editorRenderedNoteId = note.id;
+        state.editorRenderedKey = key;
+
+        const frag = document.createDocumentFragment();
+        segments.forEach(function (seg, idx) {
+          if (seg.type === 'text') {
+            const ta = document.createElement('textarea');
+            const isSolo = !hasImages && segments.length === 1;
+            const isTrailing = hasImages && idx === segments.length - 1;
+            ta.className = 'editor-segment-textarea' + (isSolo ? ' solo' : (isTrailing ? ' trailing' : ' compact'));
+            ta.setAttribute('data-seg-idx', String(idx));
+            ta.setAttribute('aria-label', isSolo ? 'Contenido de la nota en Markdown' : 'Texto de la nota');
+            ta.rows = 1;
+            ta.value = seg.value;
+            if (isSolo) {
+              ta.placeholder = 'Escribe tu nota en Markdown...\n\nPuedes pegar capturas o imágenes con Ctrl+V, o arrastrarlas aquí.';
+            } else if (isTrailing && seg.value === '') {
+              ta.placeholder = 'Escribe debajo de la imagen...';
+            }
+
+            ta.addEventListener('focus', function () { state.activeEditorIndex = idx; });
+            ta.addEventListener('input', function () {
+              const activeNote = getActiveNote();
+              if (!activeNote || activeNote.deletedAt) return;
+              seg.value = ta.value;
+              resizeSingleTextarea(ta);
+              syncNoteContentFromSegments(activeNote, false);
+              if (state.previewTimer) clearTimeout(state.previewTimer);
+              state.previewTimer = setTimeout(function () {
+                state.previewTimer = null;
+                renderNoteStats(activeNote);
+                if (state.mode === 'edit' && !activeNote.deletedAt) {
+                  const nextKey = getEditorStructureKey(parseEditorSegments(activeNote.content));
+                  if (nextKey !== state.editorRenderedKey) {
+                    rebuildInlineEditor(activeNote, { preserveSelection: true });
+                  }
+                } else if (state.mode === 'preview') {
+                  renderPreviewContent(activeNote);
+                }
+                if (state.searchQuery.trim()) runSearchAndRenderSidebar(false);
+              }, DEBOUNCE_MS);
+            });
+            ta.addEventListener('keydown', function (e) {
+              if (e.key === 'Tab') {
+                e.preventDefault();
+                const s = ta.selectionStart, end = ta.selectionEnd;
+                ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(end);
+                ta.setSelectionRange(s + 2, s + 2);
+                seg.value = ta.value;
+                resizeSingleTextarea(ta);
+                const activeNote = getActiveNote();
+                if (activeNote && !activeNote.deletedAt) syncNoteContentFromSegments(activeNote, false);
+                return;
+              }
+              if (e.key === 'Backspace' && ta.selectionStart === 0 && ta.selectionEnd === 0 && idx > 0) {
+                if (seg.value === '' && !seg.virtual) {
+                  e.preventDefault();
+                  seg.virtual = true;
+                  const activeNote = getActiveNote();
+                  if (activeNote && !activeNote.deletedAt) syncNoteContentFromSegments(activeNote, true);
+                  focusEditorSegment(idx - 1, 'end');
+                  return;
+                }
+                e.preventDefault();
+                focusEditorSegment(idx - 1, 'end');
+                return;
+              }
+              if (e.key === 'ArrowUp' && !ta.value.slice(0, ta.selectionStart).includes('\n') && idx > 0) {
+                e.preventDefault();
+                focusEditorSegment(idx - 1, 'end');
+                return;
+              }
+              if (e.key === 'ArrowDown' && !ta.value.slice(ta.selectionEnd).includes('\n') && idx < segments.length - 1) {
+                e.preventDefault();
+                focusEditorSegment(idx + 1, 0);
+              }
+            });
+            frag.appendChild(ta);
+            return;
+          }
+
+          // Bloque de línea con imagen: link editable arriba + foto real inmediatamente debajo
+          const block = document.createElement('div');
+          block.className = 'editor-image-block';
+
+          const linkInput = document.createElement('textarea');
+          linkInput.className = 'editor-image-link-input';
+          linkInput.rows = 1;
+          linkInput.value = seg.value;
+          linkInput.setAttribute('data-seg-idx', String(idx));
+          linkInput.setAttribute('aria-label', 'Enlace Markdown de la imagen');
+          linkInput.spellcheck = false;
+
+          linkInput.addEventListener('focus', function () { state.activeEditorIndex = idx; });
+          linkInput.addEventListener('input', function () {
+            const activeNote = getActiveNote();
+            if (!activeNote || activeNote.deletedAt) return;
+            seg.value = linkInput.value.replace(/\r?\n/g, ' ');
+            if (seg.value !== linkInput.value) linkInput.value = seg.value;
+            resizeSingleTextarea(linkInput);
+            syncNoteContentFromSegments(activeNote, false);
+            if (seg.value.trim() === '') {
+              rebuildInlineEditor(activeNote, { focusSegIndex: Math.max(0, idx - 1), focusSegOffset: 'end' });
+              return;
+            }
+            if (state.previewTimer) clearTimeout(state.previewTimer);
+            state.previewTimer = setTimeout(function () {
+              state.previewTimer = null;
+              renderNoteStats(activeNote);
+              const updatedImgs = extractLineImages(seg.value);
+              if (updatedImgs.length > 0) {
+                const oldKey = seg.images.map(function (im) { return (im.localId || im.src) + (im.isMissing ? '?' : ''); }).join(',');
+                const newKey = updatedImgs.map(function (im) { return (im.localId || im.src) + (im.isMissing ? '?' : ''); }).join(',');
+                if (oldKey !== newKey) {
+                  seg.images = updatedImgs;
+                  state.editorRenderedKey = getEditorStructureKey(state.editorSegments);
+                  renderImagePreviewList(previewList, seg);
+                }
+              }
+              if (state.searchQuery.trim()) runSearchAndRenderSidebar(false);
+            }, DEBOUNCE_MS);
+          });
+          linkInput.addEventListener('blur', function () {
+            const activeNote = getActiveNote();
+            if (!activeNote || activeNote.deletedAt || state.mode !== 'edit') return;
+            if (extractLineImages(seg.value).length === 0) {
+              setTimeout(function () {
+                const cur = getActiveNote();
+                if (!cur || cur.id !== activeNote.id || state.mode !== 'edit') return;
+                const activeEl = document.activeElement;
+                if (activeEl && activeEl.getAttribute && activeEl.getAttribute('data-seg-idx') === String(idx)) return;
+                const nextKey = getEditorStructureKey(parseEditorSegments(cur.content));
+                if (nextKey !== state.editorRenderedKey) {
+                  rebuildInlineEditor(cur, { preserveSelection: false });
+                }
+              }, 0);
+            }
+          });
+          linkInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const s = linkInput.selectionStart, end = linkInput.selectionEnd;
+              const before = linkInput.value.slice(0, s);
+              const after = linkInput.value.slice(end);
+              const activeNote = getActiveNote();
+              if (after.length === 0 && idx + 1 < segments.length) {
+                focusEditorSegment(idx + 1, 0);
+                return;
+              }
+              seg.value = before;
+              linkInput.value = before;
+              const nextSeg = segments[idx + 1];
+              if (nextSeg && nextSeg.type === 'text') {
+                nextSeg.value = nextSeg.virtual && nextSeg.value === '' ? after : after + '\n' + nextSeg.value;
+                nextSeg.virtual = false;
+              }
+              if (activeNote && !activeNote.deletedAt) syncNoteContentFromSegments(activeNote, true);
+              rebuildInlineEditor(activeNote, { focusSegIndex: idx + 1, focusSegOffset: 0 });
+              return;
+            }
+            if (e.key === 'ArrowUp' && idx > 0) {
+              e.preventDefault();
+              focusEditorSegment(idx - 1, 'end');
+              return;
+            }
+            if (e.key === 'ArrowDown' && idx < segments.length - 1) {
+              e.preventDefault();
+              focusEditorSegment(idx + 1, 0);
+            }
+          });
+
+          const previewList = document.createElement('div');
+          previewList.className = 'editor-image-preview-list';
+          renderImagePreviewList(previewList, seg);
+
+          block.appendChild(linkInput);
+          block.appendChild(previewList);
+          frag.appendChild(block);
+        });
+
+        dom.noteEditorBlocks.innerHTML = '';
+        dom.noteEditorBlocks.appendChild(frag);
+        autoResizeTextarea();
+
+        if (opts.focusSegIndex !== undefined) {
+          focusEditorSegment(Math.min(opts.focusSegIndex, segments.length - 1), opts.focusSegOffset !== undefined ? opts.focusSegOffset : 0);
+        } else if (opts.focusAfterImageId) {
+          const imgIdx = segments.findIndex(function (s) {
+            return s.type === 'image-line' && s.images.some(function (im) { return im.localId === opts.focusAfterImageId; });
+          });
+          if (imgIdx >= 0 && imgIdx + 1 < segments.length) {
+            focusEditorSegment(imgIdx + 1, 0);
+          } else {
+            focusEditorSegment(segments.length - 1, 'end');
+          }
+        } else if (opts.preserveSelection && savedSel) {
+          focusEditorAtGlobalOffset(savedSel.start, savedSel.end);
+        }
+      }
+
+      function renderImagePreviewList(container, seg) {
+        container.innerHTML = '';
+        seg.images.forEach(function (im) {
+          if (im.isMissing) {
+            const miss = document.createElement('div');
+            miss.className = 'editor-image-missing';
+            miss.textContent = 'Imagen no disponible' + (im.alt ? ': ' + im.alt : '');
+            container.appendChild(miss);
+            return;
+          }
+          const fig = document.createElement('div');
+          fig.className = 'editor-image-figure';
+
+          const imgEl = document.createElement('img');
+          imgEl.src = im.dataUrl;
+          imgEl.alt = im.alt || 'Imagen';
+          imgEl.loading = 'lazy';
+          if (im.isExternal) imgEl.referrerPolicy = 'no-referrer';
+          imgEl.addEventListener('click', function () {
+            openLightbox(im.dataUrl, im.alt || 'Imagen');
+          });
+          fig.appendChild(imgEl);
+
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'editor-image-remove';
+          rmBtn.textContent = '×';
+          rmBtn.title = 'Eliminar imagen';
+          rmBtn.setAttribute('aria-label', 'Eliminar imagen ' + (im.alt || ''));
+          rmBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (im.localId) {
+              removeImageFromActiveNote(im.localId);
+            } else {
+              removeExternalImageLineFromActiveNote(seg.value, im.src);
+            }
+          });
+          fig.appendChild(rmBtn);
+          container.appendChild(fig);
+        });
+      }
+
+      async function removeExternalImageLineFromActiveNote(rawLine, srcUrl) {
+        const note = getActiveNote();
+        if (!note || note.deletedAt) return;
+        const confirmed = await openConfirmModal({ title: 'Eliminar imagen', message: 'Se quitará el enlace de esta imagen de la clase.', confirmText: 'Eliminar', danger: true });
+        if (!confirmed) return;
+        const escaped = String(srcUrl || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        note.content = note.content.replace(new RegExp('\\n?!\\[[^\\]]*\\]\\(' + escaped + '\\)\\n?', 'g'), '\n').replace(/\n{3,}/g, '\n\n').trimEnd();
+        note.updatedAt = new Date().toISOString();
+        indexSingleNote(note);
+        await saveNoteNow(note, false);
+        renderWorkspace();
+        showToast('Imagen eliminada');
       }
 
       function renderPreviewContent(note) {
@@ -3551,13 +4157,12 @@
         dom.emptyState.classList.add('hidden');
         dom.noteWorkspace.classList.remove('hidden');
         if (dom.noteTitleInput.value !== note.title) dom.noteTitleInput.value = note.title;
-        if (dom.noteContentInput.value !== note.content) dom.noteContentInput.value = note.content;
         dom.noteTitlePreview.textContent = note.title || 'Sin título';
 
         dom.noteTitleInput.classList.toggle('hidden', !isEditing);
         dom.noteTitlePreview.classList.toggle('hidden', isEditing);
         dom.mdToolbar.classList.toggle('hidden', !isEditing);
-        dom.noteContentInput.classList.toggle('hidden', !isEditing);
+        dom.noteEditorBlocks.classList.toggle('hidden', !isEditing);
         dom.noteContentPreview.classList.toggle('hidden', isEditing);
 
         renderNoteTags(note);
@@ -3565,8 +4170,15 @@
 
         if (isEditing) {
           dom.noteToc.classList.add('hidden');
-          autoResizeTextarea();
-          renderNoteImagesStrip(note);
+          dom.noteImagesStrip.classList.add('hidden');
+          const desiredKey = getEditorStructureKey(parseEditorSegments(note.content));
+          const serializedCurrent = serializeEditorSegments(state.editorSegments);
+          if (state.editorRenderedNoteId !== note.id || state.editorRenderedKey !== desiredKey || serializedCurrent !== String(note.content || '').replace(/\r\n?/g, '\n')) {
+            const sameNote = state.editorRenderedNoteId === note.id;
+            rebuildInlineEditor(note, { preserveSelection: sameNote && dom.noteEditorBlocks.contains(document.activeElement) });
+          } else {
+            autoResizeTextarea();
+          }
         } else {
           dom.noteImagesStrip.classList.add('hidden');
           renderPreviewContent(note);
@@ -3680,17 +4292,17 @@
           }
 
           state.images[id] = imgRec;
-          const ta = dom.noteContentInput;
-          const s = ta.selectionStart, e = ta.selectionEnd;
-          const before = ta.value.slice(0, s), after = ta.value.slice(e);
+          const sel = getGlobalSelectionFromEditor();
+          const currentText = note.content || '';
+          const before = currentText.slice(0, sel.start);
+          const after = currentText.slice(sel.end);
           const lead = before.length > 0 && !before.endsWith('\n') ? '\n' : '';
           const trail = after.length > 0 && !after.startsWith('\n') ? '\n' : '';
           const snippet = lead + '![' + imgRec.name + '](img://' + id + ')' + trail;
-          ta.value = before + snippet + after;
-          ta.setSelectionRange(s + snippet.length, s + snippet.length);
-          note.content = ta.value;
+          note.content = before + snippet + after;
           note.updatedAt = new Date().toISOString();
           indexSingleNote(note);
+          rebuildInlineEditor(note, { focusAfterImageId: id });
           const saveRes = await saveNoteNow(note, false);
           if (!saveRes.ok) {
             if (saveRes.conflict) {
@@ -3703,9 +4315,7 @@
         }
 
         if (count > 0) {
-          autoResizeTextarea();
           renderNoteStats(note);
-          renderNoteImagesStrip(note);
           showToast(count === 1 ? 'Imagen insertada y guardada' : count + ' imágenes insertadas', 'success');
         }
       }
@@ -3727,7 +4337,9 @@
       function applyMarkdownFormat(action) {
         const note = getActiveNote();
         if (!note || state.mode !== 'edit' || note.deletedAt) return;
-        const ta = dom.noteContentInput;
+        const ta = getPreferredTextEditorEl();
+        if (!ta) return;
+        const segIdx = Number(ta.getAttribute('data-seg-idx'));
         const s = ta.selectionStart, e = ta.selectionEnd, v = ta.value, sel = v.slice(s, e);
         let rep = '', cs = s, ce = e;
         function wrap(p, sf) { rep = p + sel + sf; cs = s + p.length; ce = cs + sel.length; }
@@ -3768,14 +4380,12 @@
           default: return;
         }
         ta.value = v.slice(0, s) + rep + v.slice(e);
+        if (state.editorSegments[segIdx]) state.editorSegments[segIdx].value = ta.value;
+        state.activeEditorIndex = segIdx;
         ta.focus();
         ta.setSelectionRange(cs, ce);
-        note.content = ta.value;
-        note.updatedAt = new Date().toISOString();
-        indexSingleNote(note);
-        autoResizeTextarea();
-        renderNoteStats(note);
-        scheduleAutosave(note.id);
+        resizeSingleTextarea(ta);
+        syncNoteContentFromSegments(note, true);
       }
 
       /* =====================================================================
@@ -4017,7 +4627,10 @@
         await flushPendingSave();
         state.mode = mode;
         renderWorkspace();
-        if (mode === 'edit' && getActiveNote()) dom.noteContentInput.focus();
+        if (mode === 'edit' && getActiveNote()) {
+          const el = getPreferredTextEditorEl();
+          if (el) el.focus();
+        }
       }
 
       function bindEvents() {
@@ -4146,41 +4759,17 @@
           }, DEBOUNCE_MS);
         });
         dom.noteTitleInput.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') { e.preventDefault(); dom.noteContentInput.focus(); }
+          if (e.key === 'Enter') { e.preventDefault(); focusEditorAtGlobalOffset(0, 0); }
         });
 
-        dom.noteContentInput.addEventListener('input', function () {
-          const note = getActiveNote();
-          if (!note || note.deletedAt) return;
-          note.content = dom.noteContentInput.value;
-          note.updatedAt = new Date().toISOString();
-          indexSingleNote(note);
-          autoResizeTextarea();
-          scheduleAutosave(note.id);
-          if (state.previewTimer) clearTimeout(state.previewTimer);
-          state.previewTimer = setTimeout(function () {
-            state.previewTimer = null;
-            renderNoteStats(note);
-            renderNoteImagesStrip(note);
-            if (state.mode === 'preview') renderPreviewContent(note);
-            if (state.searchQuery.trim()) runSearchAndRenderSidebar(false);
-          }, DEBOUNCE_MS);
-        });
-
-        dom.noteContentInput.addEventListener('keydown', function (e) {
-          if (e.key === 'Tab') {
-            e.preventDefault();
-            const ta = dom.noteContentInput;
-            const s = ta.selectionStart, end = ta.selectionEnd;
-            ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(end);
-            ta.setSelectionRange(s + 2, s + 2);
-            const note = getActiveNote();
-            if (note && !note.deletedAt) {
-              note.content = ta.value;
-              note.updatedAt = new Date().toISOString();
-              indexSingleNote(note);
-              scheduleAutosave(note.id);
-            }
+        // Al hacer clic en el espacio vacío del editor, enfoca el último bloque de texto
+        dom.noteEditorBlocks.addEventListener('click', function (e) {
+          if (e.target !== dom.noteEditorBlocks) return;
+          const textareas = Array.from(dom.noteEditorBlocks.querySelectorAll('.editor-segment-textarea'));
+          if (textareas.length > 0) {
+            const last = textareas[textareas.length - 1];
+            last.focus();
+            last.setSelectionRange(last.value.length, last.value.length);
           }
         });
 
@@ -4210,12 +4799,14 @@
           if (imgFiles.length > 0) { e.preventDefault(); insertImageFiles(imgFiles); }
         });
 
-        dom.noteContentInput.addEventListener('dragover', function (e) {
-          if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) { e.preventDefault(); dom.noteContentInput.classList.add('drag-over'); }
+        dom.noteEditorBlocks.addEventListener('dragover', function (e) {
+          if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) { e.preventDefault(); dom.noteEditorBlocks.classList.add('drag-over'); }
         });
-        dom.noteContentInput.addEventListener('dragleave', function () { dom.noteContentInput.classList.remove('drag-over'); });
-        dom.noteContentInput.addEventListener('drop', function (e) {
-          dom.noteContentInput.classList.remove('drag-over');
+        dom.noteEditorBlocks.addEventListener('dragleave', function (e) {
+          if (e.target === dom.noteEditorBlocks) dom.noteEditorBlocks.classList.remove('drag-over');
+        });
+        dom.noteEditorBlocks.addEventListener('drop', function (e) {
+          dom.noteEditorBlocks.classList.remove('drag-over');
           if (!e.dataTransfer || !e.dataTransfer.files) return;
           const files = Array.from(e.dataTransfer.files).filter(function (f) { return f.type.startsWith('image/'); });
           if (files.length > 0) { e.preventDefault(); insertImageFiles(files); }
@@ -4285,9 +4876,9 @@
             dom.searchInput.focus(); dom.searchInput.select();
           } else if (key === 'e' && getActiveNote() && !getActiveNote().deletedAt) {
             e.preventDefault(); setMode(state.mode === 'edit' ? 'preview' : 'edit');
-          } else if (key === 'b' && document.activeElement === dom.noteContentInput) {
+          } else if (key === 'b' && document.activeElement && dom.noteEditorBlocks.contains(document.activeElement)) {
             e.preventDefault(); applyMarkdownFormat('bold');
-          } else if (key === 'i' && document.activeElement === dom.noteContentInput) {
+          } else if (key === 'i' && document.activeElement && dom.noteEditorBlocks.contains(document.activeElement)) {
             e.preventDefault(); applyMarkdownFormat('italic');
           }
         });
