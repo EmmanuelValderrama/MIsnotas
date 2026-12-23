@@ -714,24 +714,64 @@
     .md-hl-swatch.morado { background: var(--hl-morado-swatch); }
 
     .note-textarea,
-    .editor-segment-textarea {
+    .editor-segment-textarea,
+    .editor-highlight-backdrop {
       width: 100%;
-      resize: none;
       border: none;
-      background: transparent;
-      color: var(--text-primary);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
       font-size: 14.5px;
       line-height: 1.72;
       padding: 0;
+      margin: 0;
       tab-size: 2;
+      letter-spacing: normal;
+      box-sizing: border-box;
+    }
+    .note-textarea,
+    .editor-segment-textarea {
+      position: relative;
+      z-index: 1;
+      resize: none;
+      background: transparent;
+      color: var(--text-primary);
       overflow-y: hidden;
       display: block;
     }
+    .editor-text-wrap {
+      position: relative;
+      width: 100%;
+      display: block;
+    }
+    .editor-text-wrap.solo { flex: 1; min-height: 440px; }
+    .editor-text-wrap.trailing { min-height: 180px; margin-top: 4px; }
+    .editor-highlight-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      user-select: none;
+      color: transparent;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      word-break: normal;
+      overflow: hidden;
+    }
+    .editor-highlight-backdrop mark.hl-live {
+      color: transparent;
+      padding: 0;
+      margin: 0;
+      border-radius: 3px;
+    }
+    .editor-highlight-backdrop mark.hl-live.hl-amarillo { background: var(--hl-amarillo); }
+    .editor-highlight-backdrop mark.hl-live.hl-verde { background: var(--hl-verde); }
+    .editor-highlight-backdrop mark.hl-live.hl-rosa { background: var(--hl-rosa); }
+    .editor-highlight-backdrop mark.hl-live.hl-azul { background: var(--hl-azul); }
+    .editor-highlight-backdrop mark.hl-live.hl-naranja { background: var(--hl-naranja); }
+    .editor-highlight-backdrop mark.hl-live.hl-morado { background: var(--hl-morado); }
     .note-textarea,
     .editor-segment-textarea.solo { flex: 1; min-height: 440px; }
     .editor-segment-textarea.compact { min-height: 1.72em; }
-    .editor-segment-textarea.trailing { min-height: 180px; padding-top: 4px; }
+    .editor-segment-textarea.trailing { min-height: 180px; }
     .note-textarea::placeholder,
     .editor-segment-textarea::placeholder { color: var(--text-muted); }
     .note-textarea:focus,
@@ -2688,12 +2728,12 @@
         html = html.replace(/(^|[\s(])__([^_\n]+)__(?=$|[\s).,!?;:])/g, '$1<strong>$2</strong>');
         html = html.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
         html = html.replace(/(^|[\s(])_([^_\n]+)_(?=$|[\s).,!?;:])/g, '$1<em>$2</em>');
-        html = html.replace(/==(amarillo|verde|rosa|azul|naranja|morado|yellow|green|pink|blue|orange|purple):([^=\n]*[^\s=\n][^=\n]*)==/gi, function (_, rawColor, inner) {
+        html = html.replace(/==(amarillo|verde|rosa|azul|naranja|morado|yellow|green|pink|blue|orange|purple):((?:(?!==)[\s\S])+?)==/gi, function (_, rawColor, inner) {
           const map = { amarillo: 'amarillo', yellow: 'amarillo', verde: 'verde', green: 'verde', rosa: 'rosa', pink: 'rosa', azul: 'azul', blue: 'azul', naranja: 'naranja', orange: 'naranja', morado: 'morado', purple: 'morado' };
           const key = map[String(rawColor).toLowerCase()] || 'amarillo';
           return '<mark class="hl hl-' + key + '">' + inner + '</mark>';
         });
-        html = html.replace(/==([^\s=\n](?:[^=\n]*[^\s=\n])?)==/g, '<mark class="hl hl-amarillo">$1</mark>');
+        html = html.replace(/==(?![\s=])((?:(?!==)[\s\S])+?)(?<![\s=])==/g, '<mark class="hl hl-amarillo">$1</mark>');
 
         html = html.replace(/\u0001L(\d+)\u0002/g, function (_, idx) { return linkTokens[Number(idx)] || ''; });
         html = html.replace(/\u0001I(\d+)\u0002/g, function (_, idx) { return imageTokens[Number(idx)] || ''; });
@@ -2855,9 +2895,75 @@
         return count === 0 ? baseId : baseId + '-' + (count + 1);
       }
 
+      function expandMultilineHighlightsOutsideCode(markdownText) {
+        const raw = String(markdownText || '').replace(/\r\n?/g, '\n');
+        const lines = raw.split('\n');
+        const chunks = [];
+        let buf = [];
+        let inFence = false;
+        let fenceMarker = '';
+
+        function flushTextChunk() {
+          if (buf.length === 0) return;
+          let chunk = buf.join('\n');
+          buf = [];
+          function wrapMultiline(rawColor, inner) {
+            if (!inner.includes('\n')) return null;
+            const prefix = rawColor ? '==' + rawColor + ':' : '==';
+            return inner.split('\n').map(function (ln) {
+              if (!ln.trim()) return ln;
+              const m = ln.match(/^(\s*)(#{1,6}\s+|>\s?|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+\.\s+)?(.*)$/);
+              if (m && m[3].trim()) {
+                return m[1] + (m[2] || '') + prefix + m[3] + '==';
+              }
+              return ln;
+            }).join('\n');
+          }
+          const hlTokens = [];
+          chunk = chunk.replace(/==(amarillo|verde|rosa|azul|naranja|morado|yellow|green|pink|blue|orange|purple):((?:(?!==)[\s\S])+?)==/gi, function (full, rawColor, inner) {
+            const expanded = wrapMultiline(rawColor, inner);
+            const idx = hlTokens.length;
+            hlTokens.push(expanded !== null ? expanded : full);
+            return '\u0001H' + idx + '\u0002';
+          });
+          chunk = chunk.replace(/==(?![\s=])((?:(?!==)[\s\S])+?)(?<![\s=])==/g, function (full, inner) {
+            const expanded = wrapMultiline('', inner);
+            const idx = hlTokens.length;
+            hlTokens.push(expanded !== null ? expanded : full);
+            return '\u0001H' + idx + '\u0002';
+          });
+          chunk = chunk.replace(/\u0001H(\d+)\u0002/g, function (_, idx) { return hlTokens[Number(idx)] || ''; });
+          chunks.push(chunk);
+        }
+
+        for (let idx = 0; idx < lines.length; idx++) {
+          const ln = lines[idx];
+          const fenceMatch = ln.match(/^(`{3,})\s*([^\s`]*)\s*$/);
+          if (!inFence && fenceMatch) {
+            flushTextChunk();
+            inFence = true;
+            fenceMarker = fenceMatch[1];
+            chunks.push(ln);
+            continue;
+          }
+          if (inFence) {
+            chunks.push(ln);
+            if (ln.trim().startsWith(fenceMarker)) {
+              inFence = false;
+              fenceMarker = '';
+            }
+            continue;
+          }
+          buf.push(ln);
+        }
+        flushTextChunk();
+        return chunks.join('\n');
+      }
+
       function renderMarkdownWithToc(markdownText, tocContext) {
         const context = tocContext === undefined ? { headings: [], usedIds: new Map(), collect: true } : tocContext;
-        const lines = String(markdownText || '').replace(/\r\n?/g, '\n').split('\n');
+        const prepared = expandMultilineHighlightsOutsideCode(markdownText);
+        const lines = prepared.split('\n');
         const output = [];
         let i = 0;
 
@@ -3868,6 +3974,84 @@
         if (updateStats) renderNoteStats(note);
       }
 
+      function buildLiveHighlightHtml(rawText) {
+        const map = {
+          amarillo: 'amarillo', yellow: 'amarillo',
+          verde: 'verde', green: 'verde',
+          rosa: 'rosa', pink: 'rosa',
+          azul: 'azul', blue: 'azul',
+          naranja: 'naranja', orange: 'naranja',
+          morado: 'morado', purple: 'morado'
+        };
+        const text = String(rawText || '');
+        const lines = text.split('\n');
+        const chunks = [];
+        let buf = [];
+        let inFence = false;
+        let fenceMarker = '';
+
+        function renderChunk(chunkText) {
+          const clean = chunkText.replace(/[\u0001\u0002]/g, '');
+          const codeTokens = [];
+          const withPlaceholders = clean.replace(/`([^`\n]+)`/g, function (full) {
+            const idx = codeTokens.length;
+            codeTokens.push(escapeHtml(full));
+            return '\u0001K' + idx + '\u0002';
+          });
+          let html = escapeHtml(withPlaceholders);
+          const hlTokens = [];
+          html = html.replace(/==(amarillo|verde|rosa|azul|naranja|morado|yellow|green|pink|blue|orange|purple):((?:(?!==)[\s\S])+?)==/gi, function (_, rawColor, inner) {
+            const key = map[String(rawColor).toLowerCase()] || 'amarillo';
+            const idx = hlTokens.length;
+            hlTokens.push('==' + rawColor + ':<mark class="hl-live hl-' + key + '">' + inner + '</mark>==');
+            return '\u0001H' + idx + '\u0002';
+          });
+          html = html.replace(/==(?![\s=])((?:(?!==)[\s\S])+?)(?<![\s=])==/g, function (_, inner) {
+            const idx = hlTokens.length;
+            hlTokens.push('==<mark class="hl-live hl-amarillo">' + inner + '</mark>==');
+            return '\u0001H' + idx + '\u0002';
+          });
+          html = html.replace(/\u0001H(\d+)\u0002/g, function (_, idx) { return hlTokens[Number(idx)] || ''; });
+          return html.replace(/\u0001K(\d+)\u0002/g, function (_, idx) { return codeTokens[Number(idx)] || ''; });
+        }
+
+        function flushBuf() {
+          if (buf.length === 0) return;
+          chunks.push(renderChunk(buf.join('\n')));
+          buf = [];
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+          const ln = lines[i];
+          const fenceMatch = ln.match(/^(`{3,})\s*([^\s`]*)\s*$/);
+          if (!inFence && fenceMatch) {
+            flushBuf();
+            inFence = true;
+            fenceMarker = fenceMatch[1];
+            chunks.push(escapeHtml(ln));
+            continue;
+          }
+          if (inFence) {
+            chunks.push(escapeHtml(ln));
+            if (ln.trim().startsWith(fenceMarker)) {
+              inFence = false;
+              fenceMarker = '';
+            }
+            continue;
+          }
+          buf.push(ln);
+        }
+        flushBuf();
+        let out = chunks.join('\n');
+        if (text.endsWith('\n')) out += ' ';
+        return out;
+      }
+
+      function updateHighlightBackdrop(ta) {
+        if (!ta || !ta._hlBackdrop) return;
+        ta._hlBackdrop.innerHTML = buildLiveHighlightHtml(ta.value);
+      }
+
       function rebuildInlineEditor(note, options) {
         const opts = options || {};
         if (!note) {
@@ -3889,14 +4073,24 @@
         const frag = document.createDocumentFragment();
         segments.forEach(function (seg, idx) {
           if (seg.type === 'text') {
-            const ta = document.createElement('textarea');
             const isSolo = !hasImages && segments.length === 1;
             const isTrailing = hasImages && idx === segments.length - 1;
+
+            const wrap = document.createElement('div');
+            wrap.className = 'editor-text-wrap' + (isSolo ? ' solo' : (isTrailing ? ' trailing' : ''));
+
+            const backdrop = document.createElement('div');
+            backdrop.className = 'editor-highlight-backdrop';
+            backdrop.setAttribute('aria-hidden', 'true');
+
+            const ta = document.createElement('textarea');
             ta.className = 'editor-segment-textarea' + (isSolo ? ' solo' : (isTrailing ? ' trailing' : ' compact'));
             ta.setAttribute('data-seg-idx', String(idx));
             ta.setAttribute('aria-label', isSolo ? 'Contenido de la nota en Markdown' : 'Texto de la nota');
             ta.rows = 1;
             ta.value = seg.value;
+            ta._hlBackdrop = backdrop;
+            backdrop.innerHTML = buildLiveHighlightHtml(seg.value);
             if (isSolo) {
               ta.placeholder = 'Escribe tu nota en Markdown...\n\nPuedes pegar capturas o imágenes con Ctrl+V, o arrastrarlas aquí.';
             } else if (isTrailing && seg.value === '') {
@@ -3908,6 +4102,7 @@
               const activeNote = getActiveNote();
               if (!activeNote || activeNote.deletedAt) return;
               seg.value = ta.value;
+              updateHighlightBackdrop(ta);
               resizeSingleTextarea(ta);
               syncNoteContentFromSegments(activeNote, false);
               if (state.previewTimer) clearTimeout(state.previewTimer);
@@ -3932,6 +4127,7 @@
                 ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(end);
                 ta.setSelectionRange(s + 2, s + 2);
                 seg.value = ta.value;
+                updateHighlightBackdrop(ta);
                 resizeSingleTextarea(ta);
                 const activeNote = getActiveNote();
                 if (activeNote && !activeNote.deletedAt) syncNoteContentFromSegments(activeNote, false);
@@ -3960,7 +4156,9 @@
                 focusEditorSegment(idx + 1, 0);
               }
             });
-            frag.appendChild(ta);
+            wrap.appendChild(backdrop);
+            wrap.appendChild(ta);
+            frag.appendChild(wrap);
             return;
           }
 
@@ -4476,6 +4674,7 @@
         state.activeEditorIndex = segIdx;
         ta.focus();
         ta.setSelectionRange(cs, ce);
+        updateHighlightBackdrop(ta);
         resizeSingleTextarea(ta);
         syncNoteContentFromSegments(note, true);
       }
@@ -4501,31 +4700,29 @@
         let rep = '', cs = s, ce = e;
 
         if (!sel) {
-          const prefix = '==' + color + ':';
-          rep = prefix + '==';
-          cs = s + prefix.length;
-          ce = cs;
-        } else {
-          const existing = sel.match(/^==(?:(amarillo|verde|rosa|azul|naranja|morado|yellow|green|pink|blue|orange|purple):)?([\s\S]*)==$/i);
-          if (existing) {
-            const existingColor = HIGHLIGHT_COLOR_MAP[String(existing[1] || 'amarillo').toLowerCase()] || 'amarillo';
-            const inner = existing[2];
-            if (existingColor === color) {
-              rep = inner;
-              cs = s;
-              ce = s + inner.length;
-            } else {
-              const prefix = '==' + color + ':';
-              rep = prefix + inner + '==';
-              cs = s;
-              ce = s + rep.length;
-            }
+          ta.focus();
+          showToast('Selecciona primero el texto que quieres resaltar.');
+          return;
+        }
+        const existing = sel.match(/^==(?:(amarillo|verde|rosa|azul|naranja|morado|yellow|green|pink|blue|orange|purple):)?([\s\S]*)==$/i);
+        if (existing) {
+          const existingColor = HIGHLIGHT_COLOR_MAP[String(existing[1] || 'amarillo').toLowerCase()] || 'amarillo';
+          const inner = existing[2];
+          if (existingColor === color) {
+            rep = inner;
+            cs = s;
+            ce = s + inner.length;
           } else {
             const prefix = '==' + color + ':';
-            rep = prefix + sel + '==';
-            cs = s + prefix.length;
-            ce = cs + sel.length;
+            rep = prefix + inner + '==';
+            cs = s;
+            ce = s + rep.length;
           }
+        } else {
+          const prefix = '==' + color + ':';
+          rep = prefix + sel + '==';
+          cs = s;
+          ce = s + rep.length;
         }
 
         ta.value = v.slice(0, s) + rep + v.slice(e);
@@ -4533,6 +4730,7 @@
         state.activeEditorIndex = segIdx;
         ta.focus();
         ta.setSelectionRange(cs, ce);
+        updateHighlightBackdrop(ta);
         resizeSingleTextarea(ta);
         syncNoteContentFromSegments(note, true);
       }
@@ -5048,6 +5246,11 @@
         dom.lightboxCloseBtn.addEventListener('click', closeLightbox);
         dom.lightboxOverlay.addEventListener('click', function (e) { if (e.target === dom.lightboxOverlay) closeLightbox(); });
 
+        dom.mdToolbar.addEventListener('mousedown', function (e) {
+          if (e.target.closest('button[data-highlight]')) {
+            e.preventDefault();
+          }
+        });
         dom.mdToolbar.addEventListener('click', function (e) {
           const hlBtn = e.target.closest('button[data-highlight]');
           if (hlBtn) {
