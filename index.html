@@ -848,12 +848,28 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 8px;
+      width: 100%;
       max-width: 100%;
     }
     .editor-image-figure {
       position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      max-width: 100%;
+    }
+    .editor-image-figure.has-custom-size {
+      width: min(var(--img-w), 100%);
+    }
+    .editor-image-stage {
+      position: relative;
       display: inline-block;
       max-width: 100%;
+      line-height: 0;
+    }
+    .editor-image-figure.has-custom-size .editor-image-stage {
+      display: block;
+      width: 100%;
     }
     .editor-image-figure img {
       display: block;
@@ -865,6 +881,18 @@
       border: 1px solid var(--border);
       background: var(--bg-code);
       cursor: zoom-in;
+    }
+    .editor-image-figure.has-custom-size img {
+      width: 100%;
+      max-width: 100%;
+      max-height: none;
+      height: auto;
+    }
+    .editor-image-figure.is-resizing .editor-image-stage img {
+      user-select: none;
+      -webkit-user-select: none;
+      pointer-events: none;
+      border-color: var(--accent);
     }
     .editor-image-remove {
       position: absolute;
@@ -881,10 +909,112 @@
       font-size: 15px;
       line-height: 1;
       opacity: 0;
+      z-index: 3;
       transition: opacity 140ms ease, background-color 140ms ease;
     }
+    .editor-image-size-bar {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 7px;
+      background: rgba(18, 18, 22, 0.78);
+      opacity: 0;
+      z-index: 3;
+      transition: opacity 140ms ease;
+      max-width: calc(100% - 48px);
+    }
+    .editor-image-size-btn {
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 5px;
+      color: #f1f1f5;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .editor-image-size-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .editor-image-size-btn.active { background: var(--accent); color: #fff; }
+    .editor-image-resize-edge {
+      position: absolute;
+      top: 38px;
+      bottom: 26px;
+      right: -5px;
+      width: 12px;
+      cursor: ew-resize;
+      touch-action: none;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 140ms ease;
+    }
+    .editor-image-resize-edge::after {
+      content: '';
+      width: 4px;
+      height: 36px;
+      max-height: 60%;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    }
+    .editor-image-resize-handle {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(18, 18, 22, 0.78);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: nwse-resize;
+      touch-action: none;
+      opacity: 0;
+      z-index: 3;
+      transition: opacity 140ms ease, background-color 140ms ease;
+    }
+    .editor-image-resize-handle:hover,
+    .editor-image-figure.is-resizing .editor-image-resize-handle { background: var(--accent); }
+    .editor-image-size-badge {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(18, 18, 22, 0.86);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transition: opacity 120ms ease;
+    }
+    .editor-image-figure.is-resizing .editor-image-size-badge { opacity: 1; }
     .editor-image-figure:hover .editor-image-remove,
-    .editor-image-figure:focus-within .editor-image-remove { opacity: 1; }
+    .editor-image-figure:focus-within .editor-image-remove,
+    .editor-image-figure.is-resizing .editor-image-remove,
+    .editor-image-figure:hover .editor-image-size-bar,
+    .editor-image-figure:focus-within .editor-image-size-bar,
+    .editor-image-figure.is-resizing .editor-image-size-bar,
+    .editor-image-figure:hover .editor-image-resize-edge,
+    .editor-image-figure:focus-within .editor-image-resize-edge,
+    .editor-image-figure.is-resizing .editor-image-resize-edge,
+    .editor-image-figure:hover .editor-image-resize-handle,
+    .editor-image-figure:focus-within .editor-image-resize-handle,
+    .editor-image-figure.is-resizing .editor-image-resize-handle { opacity: 1; }
     .editor-image-remove:hover { background: var(--danger); }
     .editor-image-missing {
       display: inline-flex;
@@ -1067,11 +1197,13 @@
     .markdown-preview .tok-tag { color: var(--tok-tag); }
     .markdown-preview .tok-attr { color: var(--tok-attr); }
 
-    .markdown-preview .md-image-figure { margin: 1.25em 0; display: inline-block; max-width: 100%; }
+    .markdown-preview .md-image-figure { margin: 1.25em 0; display: inline-block; max-width: 100%; vertical-align: top; }
+    .markdown-preview .md-image-figure.has-custom-size { width: min(var(--img-w), 100%); max-width: 100%; }
     .markdown-preview .md-image-figure img {
       display: block; max-width: 100%; max-height: 540px; width: auto; height: auto;
       border-radius: 10px; border: 1px solid var(--border); background: var(--bg-code); cursor: zoom-in;
     }
+    .markdown-preview .md-image-figure.has-custom-size img { width: 100%; max-width: 100%; max-height: none; height: auto; }
     .markdown-preview .md-image-figure .md-image-caption { display: block; margin-top: 6px; font-size: 12px; color: var(--text-muted); text-align: center; }
     .markdown-preview .md-image-missing {
       display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; margin: 0.5em 0;
@@ -1226,7 +1358,19 @@
       .topbar-open-sidebar { display: inline-flex; }
       .row-actions { opacity: 1; }
       .note-drag-handle { opacity: 0.65; width: 20px; }
-      .editor-image-remove { opacity: 1; }
+      .editor-image-remove,
+      .editor-image-resize-handle { opacity: 1; }
+      .editor-image-size-bar {
+        position: static;
+        opacity: 1;
+        margin-top: 6px;
+        max-width: 100%;
+        background: var(--bg-sidebar);
+        border: 1px solid var(--border);
+      }
+      .editor-image-size-btn { color: var(--text-secondary); }
+      .editor-image-size-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+      .editor-image-size-btn.active { background: var(--accent); color: #fff; }
       .icon-btn { width: 36px; height: 36px; }
       .icon-btn.small { width: 30px; height: 30px; }
       .topbar { padding: 0 10px; gap: 6px; }
@@ -1248,6 +1392,21 @@
       .note-toc-link { padding-top: 7px; padding-bottom: 7px; }
       .note-toc-item.level-2 .note-toc-link { padding-left: 20px; }
       .note-toc-item.level-3 .note-toc-link { padding-left: 34px; }
+    }
+    @media (hover: none) {
+      .editor-image-remove,
+      .editor-image-resize-handle { opacity: 1; }
+      .editor-image-size-bar {
+        position: static;
+        opacity: 1;
+        margin-top: 6px;
+        max-width: 100%;
+        background: var(--bg-sidebar);
+        border: 1px solid var(--border);
+      }
+      .editor-image-size-btn { color: var(--text-secondary); }
+      .editor-image-size-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+      .editor-image-size-btn.active { background: var(--accent); color: #fff; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -2920,6 +3079,35 @@
         return fallbackCopy();
       }
 
+      function parseImageAltAndSize(rawAlt) {
+        const str = String(rawAlt || '').trim();
+        const m = str.match(/^(.*?)\s*\|\s*(\d{2,4}(?:px)?|(?:100|[1-9]\d)%)\s*$/i);
+        if (!m) {
+          return { alt: str, rawAlt: str, widthCss: '', widthType: '', widthValue: null, widthToken: '' };
+        }
+        const cleanAlt = m[1].trim();
+        const token = m[2].toLowerCase();
+        if (token.endsWith('%')) {
+          const pct = Math.max(10, Math.min(100, parseInt(token, 10)));
+          return { alt: cleanAlt, rawAlt: str, widthCss: pct + '%', widthType: '%', widthValue: pct, widthToken: pct + '%' };
+        }
+        const px = Math.max(80, Math.min(2400, parseInt(token, 10)));
+        return { alt: cleanAlt, rawAlt: str, widthCss: px + 'px', widthType: 'px', widthValue: px, widthToken: String(px) };
+      }
+
+      function updateImageSizeInLine(line, targetMatchIndex, newWidthToken) {
+        let idx = 0;
+        return String(line || '').replace(/!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, function (full, rawAlt, rawSrc) {
+          const currentIdx = idx++;
+          if (currentIdx !== targetMatchIndex) return full;
+          const parsed = parseImageAltAndSize(rawAlt);
+          const cleanAlt = parsed.alt;
+          const token = String(newWidthToken || '').trim();
+          const nextAlt = token ? (cleanAlt ? cleanAlt + '|' + token : '|' + token) : cleanAlt;
+          return '![' + nextAlt + '](' + rawSrc + ')';
+        });
+      }
+
       function parseInlineMarkdown(rawText) {
         const cleanInput = String(rawText).replace(/[\u0001\u0002]/g, '');
         const inlineTokens = [];
@@ -2936,7 +3124,10 @@
 
         html = html.replace(/!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, function (_, alt, escapedSrc) {
           const decodedSrc = escapedSrc.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
-          const altText = alt.trim();
+          const parsedAlt = parseImageAltAndSize(alt);
+          const altText = parsedAlt.alt;
+          const figClass = parsedAlt.widthCss ? 'md-image-figure has-custom-size' : 'md-image-figure';
+          const figStyle = parsedAlt.widthCss ? ' style="--img-w:' + parsedAlt.widthCss + ';"' : '';
           const idx = imageTokens.length;
 
           const localMatch = decodedSrc.match(/^img:\/\/([a-zA-Z0-9_-]+)$/);
@@ -2944,7 +3135,7 @@
             const imgObj = state.images[localMatch[1]];
             if (imgObj && isSafeImageDataUrl(imgObj.dataUrl)) {
               const caption = altText && altText.toLowerCase() !== 'imagen' ? '<span class="md-image-caption">' + altText + '</span>' : '';
-              imageTokens.push('<span class="md-image-figure"><img src="' + imgObj.dataUrl + '" alt="' + (altText || 'Imagen') + '" data-lightbox="true" loading="lazy" />' + caption + '</span>');
+              imageTokens.push('<span class="' + figClass + '"' + figStyle + '><img src="' + imgObj.dataUrl + '" alt="' + (altText || 'Imagen') + '" data-lightbox="true" loading="lazy" />' + caption + '</span>');
             } else {
               imageTokens.push('<span class="md-image-missing">Imagen no disponible' + (altText ? ': ' + altText : '') + '</span>');
             }
@@ -2954,7 +3145,7 @@
           const safeUrl = sanitizeUrl(decodedSrc);
           if (safeUrl && /^https?:\/\//i.test(safeUrl)) {
             const caption = altText ? '<span class="md-image-caption">' + altText + '</span>' : '';
-            imageTokens.push('<span class="md-image-figure"><img src="' + escapeHtml(safeUrl) + '" alt="' + (altText || 'Imagen') + '" data-lightbox="true" loading="lazy" referrerpolicy="no-referrer" />' + caption + '</span>');
+            imageTokens.push('<span class="' + figClass + '"' + figStyle + '><img src="' + escapeHtml(safeUrl) + '" alt="' + (altText || 'Imagen') + '" data-lightbox="true" loading="lazy" referrerpolicy="no-referrer" />' + caption + '</span>');
             return '\u0001I' + idx + '\u0002';
           }
           return altText || '';
@@ -3238,7 +3429,7 @@
           }
           if (line.trim() === '') { i++; continue; }
 
-          const headingMatch = line.match(/^(#{1,6})\s+(.*)$/);
+          const headingMatch = line.match(/^[ \t]*(#{1,6})\s+(.*)$/);
           if (headingMatch) {
             const level = headingMatch[1].length;
             const rawHeading = headingMatch[2].trim();
@@ -3289,7 +3480,7 @@
           const pLines = [];
           while (
             i < lines.length && lines[i].trim() !== '' &&
-            !/^(`{3,})/.test(lines[i]) && !/^(#{1,6})\s+/.test(lines[i]) &&
+            !/^(`{3,})/.test(lines[i]) && !/^[ \t]*(#{1,6})\s+/.test(lines[i]) &&
             !/^\s*(?:---+|\*\*\*+|___+)\s*$/.test(lines[i]) &&
             !/^>\s?/.test(lines[i]) && !/^(\s*)([-*+]|\d+\.)\s+/.test(lines[i]) &&
             !isTableStart(lines, i)
@@ -4114,8 +4305,11 @@
         const results = [];
         const regex = /!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g;
         let match;
+        let matchIndex = 0;
         while ((match = regex.exec(String(line || ''))) !== null) {
-          const alt = match[1].trim();
+          const currentMatchIndex = matchIndex++;
+          const parsedAlt = parseImageAltAndSize(match[1]);
+          const alt = parsedAlt.alt;
           const rawSrc = match[2].trim();
           const localMatch = rawSrc.match(/^img:\/\/([a-zA-Z0-9_-]+)$/);
           if (localMatch) {
@@ -4124,6 +4318,12 @@
             const valid = Boolean(imgObj && isSafeImageDataUrl(imgObj.dataUrl));
             results.push({
               alt: alt || (imgObj && imgObj.name) || 'Imagen',
+              rawAlt: parsedAlt.rawAlt,
+              widthCss: parsedAlt.widthCss,
+              widthType: parsedAlt.widthType,
+              widthValue: parsedAlt.widthValue,
+              widthToken: parsedAlt.widthToken,
+              matchIndex: currentMatchIndex,
               src: rawSrc,
               localId: id,
               dataUrl: valid ? imgObj.dataUrl : '',
@@ -4136,6 +4336,12 @@
           if (safeUrl && /^https?:\/\//i.test(safeUrl)) {
             results.push({
               alt: alt || 'Imagen',
+              rawAlt: parsedAlt.rawAlt,
+              widthCss: parsedAlt.widthCss,
+              widthType: parsedAlt.widthType,
+              widthValue: parsedAlt.widthValue,
+              widthToken: parsedAlt.widthToken,
+              matchIndex: currentMatchIndex,
               src: safeUrl,
               localId: null,
               dataUrl: safeUrl,
@@ -4565,12 +4771,12 @@
               renderNoteStats(activeNote);
               const updatedImgs = extractLineImages(seg.value);
               if (updatedImgs.length > 0) {
-                const oldKey = seg.images.map(function (im) { return (im.localId || im.src) + (im.isMissing ? '?' : ''); }).join(',');
-                const newKey = updatedImgs.map(function (im) { return (im.localId || im.src) + (im.isMissing ? '?' : ''); }).join(',');
+                const oldKey = seg.images.map(function (im) { return (im.localId || im.src) + '|' + (im.widthCss || '') + '|' + (im.alt || '') + (im.isMissing ? '?' : ''); }).join(',');
+                const newKey = updatedImgs.map(function (im) { return (im.localId || im.src) + '|' + (im.widthCss || '') + '|' + (im.alt || '') + (im.isMissing ? '?' : ''); }).join(',');
                 if (oldKey !== newKey) {
                   seg.images = updatedImgs;
                   state.editorRenderedKey = getEditorStructureKey(state.editorSegments);
-                  renderImagePreviewList(previewList, seg);
+                  renderImagePreviewList(previewList, seg, linkInput);
                 }
               }
               if (state.searchQuery.trim()) runSearchAndRenderSidebar(false);
@@ -4627,7 +4833,7 @@
 
           const previewList = document.createElement('div');
           previewList.className = 'editor-image-preview-list';
-          renderImagePreviewList(previewList, seg);
+          renderImagePreviewList(previewList, seg, linkInput);
 
           block.appendChild(linkInput);
           block.appendChild(previewList);
@@ -4654,8 +4860,15 @@
         }
       }
 
-      function renderImagePreviewList(container, seg) {
+      function renderImagePreviewList(container, seg, linkInput) {
         container.innerHTML = '';
+        const presets = [
+          { label: '25%', token: '25%' },
+          { label: '50%', token: '50%' },
+          { label: '75%', token: '75%' },
+          { label: '100%', token: '100%' },
+          { label: 'Auto', token: '' }
+        ];
         seg.images.forEach(function (im) {
           if (im.isMissing) {
             const miss = document.createElement('div');
@@ -4665,17 +4878,22 @@
             return;
           }
           const fig = document.createElement('div');
-          fig.className = 'editor-image-figure';
+          fig.className = 'editor-image-figure' + (im.widthCss ? ' has-custom-size' : '');
+          if (im.widthCss) fig.style.setProperty('--img-w', im.widthCss);
+
+          const stage = document.createElement('div');
+          stage.className = 'editor-image-stage';
 
           const imgEl = document.createElement('img');
           imgEl.src = im.dataUrl;
           imgEl.alt = im.alt || 'Imagen';
           imgEl.loading = 'lazy';
+          imgEl.draggable = false;
           if (im.isExternal) imgEl.referrerPolicy = 'no-referrer';
           imgEl.addEventListener('click', function () {
             openLightbox(im.dataUrl, im.alt || 'Imagen');
           });
-          fig.appendChild(imgEl);
+          stage.appendChild(imgEl);
 
           const rmBtn = document.createElement('button');
           rmBtn.type = 'button';
@@ -4691,7 +4909,153 @@
               removeExternalImageLineFromActiveNote(seg.value, im.src);
             }
           });
-          fig.appendChild(rmBtn);
+          stage.appendChild(rmBtn);
+
+          const sizeBadge = document.createElement('div');
+          sizeBadge.className = 'editor-image-size-badge';
+          sizeBadge.setAttribute('aria-hidden', 'true');
+          stage.appendChild(sizeBadge);
+
+          const sizeBar = document.createElement('div');
+          sizeBar.className = 'editor-image-size-bar';
+          sizeBar.setAttribute('role', 'group');
+          sizeBar.setAttribute('aria-label', 'Tamaño de la imagen');
+          const presetButtons = [];
+
+          function syncPresetButtons() {
+            presetButtons.forEach(function (entry) {
+              const active = entry.token === ''
+                ? !im.widthCss
+                : im.widthToken === entry.token;
+              entry.btn.classList.toggle('active', active);
+              entry.btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+          }
+
+          function applySizeToken(nextToken) {
+            const activeNote = getActiveNote();
+            if (!activeNote || activeNote.deletedAt) return;
+            const parsedToken = parseImageAltAndSize(nextToken ? 'x|' + nextToken : 'x');
+            im.widthCss = nextToken ? parsedToken.widthCss : '';
+            im.widthType = nextToken ? parsedToken.widthType : '';
+            im.widthValue = nextToken ? parsedToken.widthValue : null;
+            im.widthToken = nextToken ? parsedToken.widthToken : '';
+            if (im.widthCss) {
+              fig.classList.add('has-custom-size');
+              fig.style.setProperty('--img-w', im.widthCss);
+            } else {
+              fig.classList.remove('has-custom-size');
+              fig.style.removeProperty('--img-w');
+            }
+            const updatedLine = updateImageSizeInLine(seg.value, im.matchIndex, im.widthToken);
+            seg.value = updatedLine;
+            if (linkInput) {
+              linkInput.value = updatedLine;
+              resizeSingleTextarea(linkInput);
+            }
+            syncPresetButtons();
+            syncNoteContentFromSegments(activeNote, false);
+          }
+
+          presets.forEach(function (preset) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'editor-image-size-btn';
+            btn.textContent = preset.label;
+            btn.title = preset.token ? 'Ajustar ancho al ' + preset.label : 'Tamaño automático original';
+            btn.setAttribute('aria-label', preset.token ? 'Ajustar imagen al ' + preset.label : 'Restablecer tamaño automático de la imagen');
+            btn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              applySizeToken(preset.token);
+            });
+            sizeBar.appendChild(btn);
+            presetButtons.push({ btn: btn, token: preset.token });
+          });
+          syncPresetButtons();
+
+          function bindResizeControl(ctrl) {
+            ctrl.addEventListener('click', function (e) { e.stopPropagation(); });
+            ctrl.addEventListener('dblclick', function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              applySizeToken('');
+            });
+            ctrl.addEventListener('pointerdown', function (e) {
+              if (e.pointerType === 'mouse' && e.button !== 0) return;
+              const activeNote = getActiveNote();
+              if (!activeNote || activeNote.deletedAt) return;
+              e.preventDefault();
+              e.stopPropagation();
+
+              const startX = e.clientX;
+              const startRect = imgEl.getBoundingClientRect();
+              const startWidth = Math.max(80, Math.round(startRect.width || 240));
+              const maxWidth = Math.max(160, Math.round(container.clientWidth || (dom.noteEditorBlocks ? dom.noteEditorBlocks.clientWidth : 720) || 720));
+              let latestWidth = startWidth;
+              let moved = false;
+
+              fig.classList.add('is-resizing');
+              fig.classList.add('has-custom-size');
+              fig.style.setProperty('--img-w', startWidth + 'px');
+              sizeBadge.textContent = startWidth + ' px';
+
+              const pointerId = e.pointerId;
+              if (typeof ctrl.setPointerCapture === 'function') {
+                try { ctrl.setPointerCapture(pointerId); } catch (_) {}
+              }
+
+              function onMove(moveEvent) {
+                if (moveEvent.pointerId !== pointerId) return;
+                const dx = moveEvent.clientX - startX;
+                if (Math.abs(dx) >= 2) moved = true;
+                latestWidth = Math.max(80, Math.min(maxWidth, Math.round(startWidth + dx)));
+                fig.style.setProperty('--img-w', latestWidth + 'px');
+                sizeBadge.textContent = latestWidth + ' px';
+              }
+
+              function finish(endEvent) {
+                if (endEvent && endEvent.pointerId !== pointerId) return;
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', finish);
+                window.removeEventListener('pointercancel', finish);
+                if (typeof ctrl.releasePointerCapture === 'function') {
+                  try { ctrl.releasePointerCapture(pointerId); } catch (_) {}
+                }
+                fig.classList.remove('is-resizing');
+                if (moved) {
+                  applySizeToken(String(latestWidth));
+                } else if (im.widthCss) {
+                  fig.style.setProperty('--img-w', im.widthCss);
+                } else {
+                  fig.classList.remove('has-custom-size');
+                  fig.style.removeProperty('--img-w');
+                }
+              }
+
+              window.addEventListener('pointermove', onMove);
+              window.addEventListener('pointerup', finish);
+              window.addEventListener('pointercancel', finish);
+            });
+          }
+
+          const resizeEdge = document.createElement('div');
+          resizeEdge.className = 'editor-image-resize-edge';
+          resizeEdge.title = 'Arrastra para cambiar el tamaño (doble clic para restablecer)';
+          resizeEdge.setAttribute('aria-hidden', 'true');
+          bindResizeControl(resizeEdge);
+          stage.appendChild(resizeEdge);
+
+          const resizeHandle = document.createElement('button');
+          resizeHandle.type = 'button';
+          resizeHandle.className = 'editor-image-resize-handle';
+          resizeHandle.title = 'Arrastra para cambiar el tamaño (doble clic para Auto)';
+          resizeHandle.setAttribute('aria-label', 'Cambiar tamaño de la imagen');
+          resizeHandle.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 13L13 9M5 13L13 5"/></svg>';
+          bindResizeControl(resizeHandle);
+          stage.appendChild(resizeHandle);
+
+          fig.appendChild(stage);
+          fig.appendChild(sizeBar);
           container.appendChild(fig);
         });
       }
@@ -5030,6 +5394,25 @@
         const s = ta.selectionStart, e = ta.selectionEnd, v = ta.value, sel = v.slice(s, e);
         let rep = '', cs = s, ce = e;
         function wrap(p, sf) { rep = p + sel + sf; cs = s + p.length; ce = cs + sel.length; }
+        let replaceStart = s;
+        function headingPref(p) {
+          const lineStart = s === 0 ? 0 : v.lastIndexOf('\n', s - 1) + 1;
+          const beforeCursor = v.slice(lineStart, s);
+          if (/^[ \t]+$/.test(beforeCursor)) {
+            replaceStart = lineStart;
+          }
+          if (sel) {
+            rep = sel.split('\n').map(function (l) {
+              return l.trim() ? p + l.replace(/^[ \t]+/, '') : l;
+            }).join('\n');
+            cs = replaceStart;
+            ce = replaceStart + rep.length;
+          } else {
+            rep = p;
+            cs = replaceStart + p.length;
+            ce = cs;
+          }
+        }
         function pref(p) {
           if (sel) {
             rep = sel.split('\n').map(function (l) { return p + l; }).join('\n');
@@ -5042,9 +5425,9 @@
           }
         }
         switch (action) {
-          case 'h1': pref('# '); break;
-          case 'h2': pref('## '); break;
-          case 'h3': pref('### '); break;
+          case 'h1': headingPref('# '); break;
+          case 'h2': headingPref('## '); break;
+          case 'h3': headingPref('### '); break;
           case 'bold': wrap('**', '**'); break;
           case 'italic': wrap('*', '*'); break;
           case 'strike': wrap('~~', '~~'); break;
@@ -5090,7 +5473,7 @@
           }
           default: return;
         }
-        replaceTextareaRangeUndoable(ta, s, e, rep, cs, ce);
+        replaceTextareaRangeUndoable(ta, replaceStart, e, rep, cs, ce);
         if (state.editorSegments[segIdx]) state.editorSegments[segIdx].value = ta.value;
         state.activeEditorIndex = segIdx;
         updateHighlightBackdrop(ta);

@@ -1,7 +1,7 @@
 'use strict';
 
 // Sube este número cuando cambies los archivos estáticos para renovar el caché de forma limpia.
-const CACHE_VERSION = 'v4';
+const CACHE_VERSION = 'v6';
 const CACHE_PREFIX = 'apuntes-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
