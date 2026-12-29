@@ -848,28 +848,12 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 8px;
-      width: 100%;
       max-width: 100%;
     }
     .editor-image-figure {
       position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      max-width: 100%;
-    }
-    .editor-image-figure.has-custom-size {
-      width: min(var(--img-w), 100%);
-    }
-    .editor-image-stage {
-      position: relative;
       display: inline-block;
       max-width: 100%;
-      line-height: 0;
-    }
-    .editor-image-figure.has-custom-size .editor-image-stage {
-      display: block;
-      width: 100%;
     }
     .editor-image-figure img {
       display: block;
@@ -881,18 +865,6 @@
       border: 1px solid var(--border);
       background: var(--bg-code);
       cursor: zoom-in;
-    }
-    .editor-image-figure.has-custom-size img {
-      width: 100%;
-      max-width: 100%;
-      max-height: none;
-      height: auto;
-    }
-    .editor-image-figure.is-resizing .editor-image-stage img {
-      user-select: none;
-      -webkit-user-select: none;
-      pointer-events: none;
-      border-color: var(--accent);
     }
     .editor-image-remove {
       position: absolute;
@@ -909,112 +881,10 @@
       font-size: 15px;
       line-height: 1;
       opacity: 0;
-      z-index: 3;
       transition: opacity 140ms ease, background-color 140ms ease;
     }
-    .editor-image-size-bar {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      display: inline-flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 2px;
-      padding: 3px;
-      border-radius: 7px;
-      background: rgba(18, 18, 22, 0.78);
-      opacity: 0;
-      z-index: 3;
-      transition: opacity 140ms ease;
-      max-width: calc(100% - 48px);
-    }
-    .editor-image-size-btn {
-      height: 22px;
-      padding: 0 6px;
-      border-radius: 5px;
-      color: #f1f1f5;
-      font-size: 11px;
-      font-weight: 500;
-      line-height: 1;
-      white-space: nowrap;
-      transition: background-color 120ms ease, color 120ms ease;
-    }
-    .editor-image-size-btn:hover { background: rgba(255, 255, 255, 0.2); }
-    .editor-image-size-btn.active { background: var(--accent); color: #fff; }
-    .editor-image-resize-edge {
-      position: absolute;
-      top: 38px;
-      bottom: 26px;
-      right: -5px;
-      width: 12px;
-      cursor: ew-resize;
-      touch-action: none;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transition: opacity 140ms ease;
-    }
-    .editor-image-resize-edge::after {
-      content: '';
-      width: 4px;
-      height: 36px;
-      max-height: 60%;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.88);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
-    }
-    .editor-image-resize-handle {
-      position: absolute;
-      right: 6px;
-      bottom: 6px;
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      background: rgba(18, 18, 22, 0.78);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: nwse-resize;
-      touch-action: none;
-      opacity: 0;
-      z-index: 3;
-      transition: opacity 140ms ease, background-color 140ms ease;
-    }
-    .editor-image-resize-handle:hover,
-    .editor-image-figure.is-resizing .editor-image-resize-handle { background: var(--accent); }
-    .editor-image-size-badge {
-      position: absolute;
-      left: 8px;
-      bottom: 8px;
-      padding: 3px 7px;
-      border-radius: 6px;
-      background: rgba(18, 18, 22, 0.86);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 600;
-      line-height: 1.2;
-      font-variant-numeric: tabular-nums;
-      pointer-events: none;
-      z-index: 4;
-      opacity: 0;
-      transition: opacity 120ms ease;
-    }
-    .editor-image-figure.is-resizing .editor-image-size-badge { opacity: 1; }
     .editor-image-figure:hover .editor-image-remove,
-    .editor-image-figure:focus-within .editor-image-remove,
-    .editor-image-figure.is-resizing .editor-image-remove,
-    .editor-image-figure:hover .editor-image-size-bar,
-    .editor-image-figure:focus-within .editor-image-size-bar,
-    .editor-image-figure.is-resizing .editor-image-size-bar,
-    .editor-image-figure:hover .editor-image-resize-edge,
-    .editor-image-figure:focus-within .editor-image-resize-edge,
-    .editor-image-figure.is-resizing .editor-image-resize-edge,
-    .editor-image-figure:hover .editor-image-resize-handle,
-    .editor-image-figure:focus-within .editor-image-resize-handle,
-    .editor-image-figure.is-resizing .editor-image-resize-handle { opacity: 1; }
+    .editor-image-figure:focus-within .editor-image-remove { opacity: 1; }
     .editor-image-remove:hover { background: var(--danger); }
     .editor-image-missing {
       display: inline-flex;
@@ -1197,13 +1067,11 @@
     .markdown-preview .tok-tag { color: var(--tok-tag); }
     .markdown-preview .tok-attr { color: var(--tok-attr); }
 
-    .markdown-preview .md-image-figure { margin: 1.25em 0; display: inline-block; max-width: 100%; vertical-align: top; }
-    .markdown-preview .md-image-figure.has-custom-size { width: min(var(--img-w), 100%); max-width: 100%; }
+    .markdown-preview .md-image-figure { margin: 1.25em 0; display: inline-block; max-width: 100%; }
     .markdown-preview .md-image-figure img {
       display: block; max-width: 100%; max-height: 540px; width: auto; height: auto;
       border-radius: 10px; border: 1px solid var(--border); background: var(--bg-code); cursor: zoom-in;
     }
-    .markdown-preview .md-image-figure.has-custom-size img { width: 100%; max-width: 100%; max-height: none; height: auto; }
     .markdown-preview .md-image-figure .md-image-caption { display: block; margin-top: 6px; font-size: 12px; color: var(--text-muted); text-align: center; }
     .markdown-preview .md-image-missing {
       display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; margin: 0.5em 0;
@@ -1346,6 +1214,162 @@
     .hidden { display: none !important; }
 
     /* =====================================================================
+       6b. HOJAS TIPO LIBRO (Navegación izquierda/derecha, agregar y eliminar)
+       ===================================================================== */
+    .book-page-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 440px;
+      transform-origin: center top;
+    }
+    .book-page-stage.is-book {
+      padding: 24px 28px 28px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-canvas);
+      box-shadow:
+        6px 6px 0 -2px var(--bg-sidebar),
+        6px 6px 0 -1px var(--border),
+        12px 12px 0 -4px var(--bg-sidebar),
+        12px 12px 0 -3px var(--border);
+      margin-bottom: 8px;
+    }
+    @keyframes pageTurnNext {
+      0% { opacity: 0.25; transform: perspective(1200px) translateX(26px) rotateY(-4deg); }
+      100% { opacity: 1; transform: perspective(1200px) translateX(0) rotateY(0); }
+    }
+    @keyframes pageTurnPrev {
+      0% { opacity: 0.25; transform: perspective(1200px) translateX(-26px) rotateY(4deg); }
+      100% { opacity: 1; transform: perspective(1200px) translateX(0) rotateY(0); }
+    }
+    .book-page-stage.flip-next { animation: pageTurnNext 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .book-page-stage.flip-prev { animation: pageTurnPrev 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .page-book-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 22px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-canvas);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+    }
+    .page-book-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .page-book-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .page-book-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    .page-book-btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .page-book-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .page-book-btn.primary {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .page-book-btn.primary:hover:not(:disabled) { background: var(--accent); color: #fff; }
+    .page-book-btn.danger:hover:not(:disabled) {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    .page-book-indicator {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .page-book-label {
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .page-book-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .page-pill-btn {
+      min-width: 26px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+    .page-pill-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .page-pill-btn.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .page-jump-input {
+      width: 48px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      color: var(--text-primary);
+      font-size: 12px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .page-jump-input:focus { outline: none; border-color: var(--accent); }
+    .page-book-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+    .page-book-btn-text-mobile-hide { display: inline; }
+    .page-book-compact-label { display: none; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+
+    /* =====================================================================
        7. ADAPTACIÓN A MÓVIL Y PREFERENCIA DE MOVIMIENTO REDUCIDO
        ===================================================================== */
     @media (max-width: 768px) {
@@ -1358,19 +1382,7 @@
       .topbar-open-sidebar { display: inline-flex; }
       .row-actions { opacity: 1; }
       .note-drag-handle { opacity: 0.65; width: 20px; }
-      .editor-image-remove,
-      .editor-image-resize-handle { opacity: 1; }
-      .editor-image-size-bar {
-        position: static;
-        opacity: 1;
-        margin-top: 6px;
-        max-width: 100%;
-        background: var(--bg-sidebar);
-        border: 1px solid var(--border);
-      }
-      .editor-image-size-btn { color: var(--text-secondary); }
-      .editor-image-size-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
-      .editor-image-size-btn.active { background: var(--accent); color: #fff; }
+      .editor-image-remove { opacity: 1; }
       .icon-btn { width: 36px; height: 36px; }
       .icon-btn.small { width: 30px; height: 30px; }
       .topbar { padding: 0 10px; gap: 6px; }
@@ -1392,21 +1404,18 @@
       .note-toc-link { padding-top: 7px; padding-bottom: 7px; }
       .note-toc-item.level-2 .note-toc-link { padding-left: 20px; }
       .note-toc-item.level-3 .note-toc-link { padding-left: 34px; }
-    }
-    @media (hover: none) {
-      .editor-image-remove,
-      .editor-image-resize-handle { opacity: 1; }
-      .editor-image-size-bar {
-        position: static;
-        opacity: 1;
-        margin-top: 6px;
-        max-width: 100%;
-        background: var(--bg-sidebar);
-        border: 1px solid var(--border);
+      .book-page-stage.is-book {
+        padding: 16px 14px 20px;
+        box-shadow: 4px 4px 0 -2px var(--bg-sidebar), 4px 4px 0 -1px var(--border);
       }
-      .editor-image-size-btn { color: var(--text-secondary); }
-      .editor-image-size-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
-      .editor-image-size-btn.active { background: var(--accent); color: #fff; }
+      .page-book-bar { gap: 6px; padding: 8px; }
+      .page-book-nav { gap: 4px; }
+      .page-book-btn { height: 34px; padding: 0 8px; }
+      .page-book-btn-text-mobile-hide { display: none; }
+      .page-book-pills { display: none; }
+      .page-book-compact-label { display: inline; }
+      .page-book-label { font-size: 12px; }
+      .page-book-divider { height: 18px; margin: 0; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -1659,10 +1668,36 @@
             <input id="insertImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple class="hidden" aria-hidden="true" />
           </div>
 
-          <div id="noteEditorBlocks" class="note-editor-blocks" aria-label="Editor de contenido en Markdown"></div>
-          <div id="noteImagesStrip" class="note-images-strip hidden" aria-label="Imágenes adjuntas en esta nota"></div>
-          <nav id="noteToc" class="note-toc hidden" aria-label="Tabla de contenido"></nav>
-          <article id="noteContentPreview" class="markdown-preview hidden"></article>
+          <div id="bookPageStage" class="book-page-stage">
+            <div id="noteEditorBlocks" class="note-editor-blocks" aria-label="Editor de contenido en Markdown"></div>
+            <div id="noteImagesStrip" class="note-images-strip hidden" aria-label="Imágenes adjuntas en esta nota"></div>
+            <nav id="noteToc" class="note-toc hidden" aria-label="Tabla de contenido"></nav>
+            <article id="noteContentPreview" class="markdown-preview hidden"></article>
+          </div>
+
+          <nav id="pageBookBar" class="page-book-bar" aria-label="Hojas de la clase">
+            <div class="page-book-nav">
+              <button id="pagePrevBtn" class="page-book-btn" type="button" title="Hoja anterior (Alt+Shift+←)" aria-label="Hoja anterior">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                <span class="page-book-btn-text-mobile-hide">Anterior</span>
+              </button>
+              <div id="pageIndicatorWrap" class="page-book-indicator" aria-live="polite"></div>
+              <button id="pageNextBtn" class="page-book-btn" type="button" title="Hoja siguiente (Alt+Shift+→)" aria-label="Hoja siguiente">
+                <span class="page-book-btn-text-mobile-hide">Siguiente</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+            <span class="page-book-divider" aria-hidden="true"></span>
+            <div class="page-book-actions">
+              <button id="pageAddBtn" class="page-book-btn primary" type="button" title="Agregar hoja nueva (Alt+Shift+N)" aria-label="Agregar hoja nueva">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Hoja</span>
+              </button>
+              <button id="pageDeleteBtn" class="page-book-btn danger" type="button" title="Eliminar hoja actual" aria-label="Eliminar hoja actual">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+              </button>
+            </div>
+          </nav>
         </div>
 
         <div id="emptyState" class="empty-state hidden">
@@ -1752,6 +1787,8 @@
       const SIDEBAR_ORDER_META_KEY = 'customNoteOrder';
       const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
 
+      const PAGE_BREAK_LINE = '<!-- page-break -->';
+
       const TAB_ID = 'tab_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
 
       const state = {
@@ -1787,7 +1824,12 @@
         editorSegments: [],       // Segmentos intercalados texto / línea-con-imagen
         activeEditorIndex: -1,    // Índice del bloque enfocado en el editor
         editorRenderedNoteId: null,
-        editorRenderedKey: ''
+        editorRenderedPageIndex: 0,
+        editorRenderedKey: '',
+        activePageIndexByNote: new Map(), // Hoja activa recordada por clase
+        lastPageFlipDir: null,    // 'next' | 'prev' | null
+        lastEditCursor: null,
+        scrollRestoreToken: 0
       };
 
       let modalResolve = null;
@@ -1852,10 +1894,17 @@
         noteStats: document.getElementById('noteStats'),
         mdToolbar: document.getElementById('mdToolbar'),
         insertImageInput: document.getElementById('insertImageInput'),
+        bookPageStage: document.getElementById('bookPageStage'),
         noteEditorBlocks: document.getElementById('noteEditorBlocks'),
         noteImagesStrip: document.getElementById('noteImagesStrip'),
         noteToc: document.getElementById('noteToc'),
         noteContentPreview: document.getElementById('noteContentPreview'),
+        pageBookBar: document.getElementById('pageBookBar'),
+        pagePrevBtn: document.getElementById('pagePrevBtn'),
+        pageIndicatorWrap: document.getElementById('pageIndicatorWrap'),
+        pageNextBtn: document.getElementById('pageNextBtn'),
+        pageAddBtn: document.getElementById('pageAddBtn'),
+        pageDeleteBtn: document.getElementById('pageDeleteBtn'),
         emptyState: document.getElementById('emptyState'),
         emptyStateTitle: document.getElementById('emptyStateTitle'),
         emptyStateText: document.getElementById('emptyStateText'),
@@ -1994,10 +2043,88 @@
         };
       }
 
+      function splitNotePages(rawContent) {
+        const normalized = String(rawContent || '').replace(/\r\n?/g, '\n');
+        if (!normalized.includes(PAGE_BREAK_LINE)) return [normalized];
+        const lines = normalized.split('\n');
+        const pages = [];
+        let buf = [];
+        let inFence = false;
+        let fenceMarker = '';
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const fenceMatch = line.match(/^(`{3,})\s*([^\s`]*)\s*$/);
+          if (!inFence && fenceMatch) {
+            inFence = true;
+            fenceMarker = fenceMatch[1];
+            buf.push(line);
+            continue;
+          }
+          if (inFence) {
+            buf.push(line);
+            if (line.trim().startsWith(fenceMarker)) {
+              inFence = false;
+              fenceMarker = '';
+            }
+            continue;
+          }
+          if (line.trim() === PAGE_BREAK_LINE) {
+            pages.push(buf.join('\n'));
+            buf = [];
+            continue;
+          }
+          buf.push(line);
+        }
+        pages.push(buf.join('\n'));
+        return pages.length > 0 ? pages : [''];
+      }
+
+      function joinNotePages(pages) {
+        if (!Array.isArray(pages) || pages.length === 0) return '';
+        if (pages.length === 1) return String(pages[0] || '');
+        return pages.map(function (p) { return String(p || ''); }).join('\n' + PAGE_BREAK_LINE + '\n');
+      }
+
+      function getActivePageIndex(note) {
+        if (!note) return 0;
+        const pages = splitNotePages(note.content);
+        const raw = state.activePageIndexByNote.has(note.id) ? state.activePageIndexByNote.get(note.id) : 0;
+        const clamped = Math.max(0, Math.min(pages.length - 1, Number(raw) || 0));
+        if (clamped !== raw) state.activePageIndexByNote.set(note.id, clamped);
+        return clamped;
+      }
+
+      function getActivePageContent(note) {
+        if (!note) return '';
+        const pages = splitNotePages(note.content);
+        const idx = getActivePageIndex(note);
+        return pages[idx] || '';
+      }
+
+      function setActivePageContent(note, pageText) {
+        if (!note) return;
+        const pages = splitNotePages(note.content);
+        const idx = Math.max(0, Math.min(pages.length - 1, getActivePageIndex(note)));
+        pages[idx] = String(pageText || '').replace(/\r\n?/g, '\n');
+        note.content = joinNotePages(pages);
+      }
+
+      function findFirstMatchingPageIndex(note, rawQuery) {
+        if (!note) return 0;
+        const q = normalizeText(rawQuery).trim();
+        if (!q) return getActivePageIndex(note);
+        const pages = splitNotePages(note.content);
+        for (let i = 0; i < pages.length; i++) {
+          if (normalizeText(pages[i]).includes(q)) return i;
+        }
+        return getActivePageIndex(note);
+      }
+
       function indexSingleNote(note) {
+        const plain = splitNotePages(note.content).join('\n');
         state.searchCache.set(note.id, {
           title: normalizeText(note.title),
-          content: normalizeText(note.content),
+          content: normalizeText(plain),
           tags: note.tags.map(normalizeText)
         });
       }
@@ -3079,35 +3206,6 @@
         return fallbackCopy();
       }
 
-      function parseImageAltAndSize(rawAlt) {
-        const str = String(rawAlt || '').trim();
-        const m = str.match(/^(.*?)\s*\|\s*(\d{2,4}(?:px)?|(?:100|[1-9]\d)%)\s*$/i);
-        if (!m) {
-          return { alt: str, rawAlt: str, widthCss: '', widthType: '', widthValue: null, widthToken: '' };
-        }
-        const cleanAlt = m[1].trim();
-        const token = m[2].toLowerCase();
-        if (token.endsWith('%')) {
-          const pct = Math.max(10, Math.min(100, parseInt(token, 10)));
-          return { alt: cleanAlt, rawAlt: str, widthCss: pct + '%', widthType: '%', widthValue: pct, widthToken: pct + '%' };
-        }
-        const px = Math.max(80, Math.min(2400, parseInt(token, 10)));
-        return { alt: cleanAlt, rawAlt: str, widthCss: px + 'px', widthType: 'px', widthValue: px, widthToken: String(px) };
-      }
-
-      function updateImageSizeInLine(line, targetMatchIndex, newWidthToken) {
-        let idx = 0;
-        return String(line || '').replace(/!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, function (full, rawAlt, rawSrc) {
-          const currentIdx = idx++;
-          if (currentIdx !== targetMatchIndex) return full;
-          const parsed = parseImageAltAndSize(rawAlt);
-          const cleanAlt = parsed.alt;
-          const token = String(newWidthToken || '').trim();
-          const nextAlt = token ? (cleanAlt ? cleanAlt + '|' + token : '|' + token) : cleanAlt;
-          return '![' + nextAlt + '](' + rawSrc + ')';
-        });
-      }
-
       function parseInlineMarkdown(rawText) {
         const cleanInput = String(rawText).replace(/[\u0001\u0002]/g, '');
         const inlineTokens = [];
@@ -3124,10 +3222,7 @@
 
         html = html.replace(/!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, function (_, alt, escapedSrc) {
           const decodedSrc = escapedSrc.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
-          const parsedAlt = parseImageAltAndSize(alt);
-          const altText = parsedAlt.alt;
-          const figClass = parsedAlt.widthCss ? 'md-image-figure has-custom-size' : 'md-image-figure';
-          const figStyle = parsedAlt.widthCss ? ' style="--img-w:' + parsedAlt.widthCss + ';"' : '';
+          const altText = alt.trim();
           const idx = imageTokens.length;
 
           const localMatch = decodedSrc.match(/^img:\/\/([a-zA-Z0-9_-]+)$/);
@@ -3135,7 +3230,7 @@
             const imgObj = state.images[localMatch[1]];
             if (imgObj && isSafeImageDataUrl(imgObj.dataUrl)) {
               const caption = altText && altText.toLowerCase() !== 'imagen' ? '<span class="md-image-caption">' + altText + '</span>' : '';
-              imageTokens.push('<span class="' + figClass + '"' + figStyle + '><img src="' + imgObj.dataUrl + '" alt="' + (altText || 'Imagen') + '" data-lightbox="true" loading="lazy" />' + caption + '</span>');
+              imageTokens.push('<span class="md-image-figure"><img src="' + imgObj.dataUrl + '" alt="' + (altText || 'Imagen') + '" data-lightbox="true" loading="lazy" />' + caption + '</span>');
             } else {
               imageTokens.push('<span class="md-image-missing">Imagen no disponible' + (altText ? ': ' + altText : '') + '</span>');
             }
@@ -3145,7 +3240,7 @@
           const safeUrl = sanitizeUrl(decodedSrc);
           if (safeUrl && /^https?:\/\//i.test(safeUrl)) {
             const caption = altText ? '<span class="md-image-caption">' + altText + '</span>' : '';
-            imageTokens.push('<span class="' + figClass + '"' + figStyle + '><img src="' + escapeHtml(safeUrl) + '" alt="' + (altText || 'Imagen') + '" data-lightbox="true" loading="lazy" referrerpolicy="no-referrer" />' + caption + '</span>');
+            imageTokens.push('<span class="md-image-figure"><img src="' + escapeHtml(safeUrl) + '" alt="' + (altText || 'Imagen') + '" data-lightbox="true" loading="lazy" referrerpolicy="no-referrer" />' + caption + '</span>');
             return '\u0001I' + idx + '\u0002';
           }
           return altText || '';
@@ -3400,22 +3495,36 @@
         return chunks.join('\n');
       }
 
+      function attachSrcLineAttrs(blockHtml, startLine, endLine) {
+        if (!blockHtml) return blockHtml;
+        const s = Math.max(0, Number(startLine) || 0);
+        const e = Math.max(s, Number(endLine) || s);
+        return blockHtml.replace(/^<([a-zA-Z0-9]+)(\s|>|\/)/, '<$1 data-src-start="' + s + '" data-src-end="' + e + '"$2');
+      }
+
       function renderMarkdownWithToc(markdownText, tocContext) {
         const context = tocContext === undefined ? { headings: [], usedIds: new Map(), collect: true } : tocContext;
+        const trackLines = Boolean(context && context.collect);
         const prepared = expandMultilineHighlightsOutsideCode(markdownText);
         const lines = prepared.split('\n');
         const output = [];
         let i = 0;
 
+        function pushBlock(blockHtml, startLine, endLine) {
+          output.push(trackLines ? attachSrcLineAttrs(blockHtml, startLine, endLine) : blockHtml);
+        }
+
         while (i < lines.length) {
           const line = lines[i];
           const fenceMatch = line.match(/^(`{3,})\s*([^\s`]*)\s*$/);
           if (fenceMatch) {
+            const blockStart = i;
             const fence = fenceMatch[1];
             const rawLang = fenceMatch[2] || '';
             const codeLines = [];
             i++;
             while (i < lines.length && !lines[i].trim().startsWith(fence)) { codeLines.push(lines[i]); i++; }
+            const blockEnd = Math.min(lines.length - 1, i);
             i++;
             const langInfo = normalizeCodeLanguage(rawLang);
             const highlighted = highlightCode(codeLines.join('\n'), langInfo.key);
@@ -3424,7 +3533,7 @@
               '<span class="code-lang-label">' + escapeHtml(langInfo.label) + '</span>' +
               '<button type="button" class="code-copy-btn" data-copy-code="true" aria-label="Copiar código">Copiar</button>' +
               '</div>';
-            output.push('<div class="code-block">' + header + '<pre><code>' + highlighted + '</code></pre></div>');
+            pushBlock('<div class="code-block">' + header + '<pre><code>' + highlighted + '</code></pre></div>', blockStart, blockEnd);
             continue;
           }
           if (line.trim() === '') { i++; continue; }
@@ -3440,17 +3549,19 @@
               context.headings.push({ level: level, text: plainText, id: headingId });
               idAttr = ' id="' + escapeHtml(headingId) + '"';
             }
-            output.push('<h' + level + idAttr + '>' + parseInlineMarkdown(rawHeading) + '</h' + level + '>');
+            pushBlock('<h' + level + idAttr + '>' + parseInlineMarkdown(rawHeading) + '</h' + level + '>', i, i);
             i++; continue;
           }
-          if (/^\s*(?:---+|\*\*\*+|___+)\s*$/.test(line)) { output.push('<hr />'); i++; continue; }
+          if (/^\s*(?:---+|\*\*\*+|___+)\s*$/.test(line)) { pushBlock('<hr />', i, i); i++; continue; }
           if (/^>\s?/.test(line)) {
+            const blockStart = i;
             const qLines = [];
             while (i < lines.length && /^>\s?/.test(lines[i])) { qLines.push(lines[i].replace(/^>\s?/, '')); i++; }
-            output.push('<blockquote>' + renderMarkdownWithToc(qLines.join('\n'), null).html + '</blockquote>');
+            pushBlock('<blockquote>' + renderMarkdownWithToc(qLines.join('\n'), null).html + '</blockquote>', blockStart, i - 1);
             continue;
           }
           if (isTableStart(lines, i)) {
+            const blockStart = i;
             const headerCells = splitTableRow(lines[i]);
             const alignments = parseTableAlignments(splitTableRow(lines[i + 1]));
             i += 2;
@@ -3462,11 +3573,12 @@
               bodyRows.push(splitTableRow(lines[i]));
               i++;
             }
-            output.push(renderTableBlock(headerCells, alignments, bodyRows));
+            pushBlock(renderTableBlock(headerCells, alignments, bodyRows), blockStart, i - 1);
             continue;
           }
           const listMatch = line.match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/);
           if (listMatch) {
+            const blockStart = i;
             const items = [];
             while (i < lines.length) {
               const m = lines[i].match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/);
@@ -3474,9 +3586,10 @@
               items.push({ indent: m[1].replace(/\t/g, '  ').length, type: /\d+\./.test(m[2]) ? 'ol' : 'ul', text: m[3] });
               i++;
             }
-            output.push(renderListBlock(items));
+            pushBlock(renderListBlock(items), blockStart, i - 1);
             continue;
           }
+          const blockStart = i;
           const pLines = [];
           while (
             i < lines.length && lines[i].trim() !== '' &&
@@ -3488,7 +3601,7 @@
             pLines.push(parseInlineMarkdown(lines[i]));
             i++;
           }
-          if (pLines.length > 0) output.push('<p>' + pLines.join('<br />') + '</p>');
+          if (pLines.length > 0) pushBlock('<p>' + pLines.join('<br />') + '</p>', blockStart, i - 1);
         }
         return { html: output.join('\n'), headings: context ? context.headings : [] };
       }
@@ -3615,7 +3728,7 @@
          11. BÚSQUEDA ASÍNCRONA POR BLOQUES Y RENDERIZADO PAGINADO (50 en 50)
          ===================================================================== */
       function getSearchSnippet(content, normalizedQuery) {
-        const plain = String(content || '').replace(/\s+/g, ' ').trim();
+        const plain = splitNotePages(content).join(' ').replace(/\s+/g, ' ').trim();
         if (!plain || !normalizedQuery) return '';
         const idx = normalizeText(plain).indexOf(normalizedQuery);
         if (idx === -1) return '';
@@ -4198,6 +4311,10 @@
         dom.conflictBanner.classList.remove('visible');
         const note = getActiveNote();
         if (note && note.deletedAt) state.mode = 'preview';
+        if (note && state.searchQuery.trim()) {
+          state.activePageIndexByNote.set(note.id, findFirstMatchingPageIndex(note, state.searchQuery));
+        }
+        state.lastPageFlipDir = null;
         if (state.db && note && !note.deletedAt) dbSetMeta('activeNoteId', noteId).catch(function () {});
         if (isMobile()) closeMobileSidebar();
         dom.noteList.querySelectorAll('.note-row.active').forEach(function (el) { el.classList.remove('active'); });
@@ -4293,10 +4410,12 @@
       }
 
       function renderNoteStats(note) {
-        const words = countWords(note.content);
+        const pages = splitNotePages(note.content);
+        const words = countWords(pages.join('\n'));
         const parts = [];
         const updated = formatDate(note.updatedAt);
         if (updated) parts.push(updated);
+        if (pages.length > 1) parts.push(pages.length + ' hojas');
         parts.push(words + (words === 1 ? ' palabra' : ' palabras'));
         dom.noteStats.textContent = parts.join(' · ');
       }
@@ -4305,11 +4424,8 @@
         const results = [];
         const regex = /!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g;
         let match;
-        let matchIndex = 0;
         while ((match = regex.exec(String(line || ''))) !== null) {
-          const currentMatchIndex = matchIndex++;
-          const parsedAlt = parseImageAltAndSize(match[1]);
-          const alt = parsedAlt.alt;
+          const alt = match[1].trim();
           const rawSrc = match[2].trim();
           const localMatch = rawSrc.match(/^img:\/\/([a-zA-Z0-9_-]+)$/);
           if (localMatch) {
@@ -4318,12 +4434,6 @@
             const valid = Boolean(imgObj && isSafeImageDataUrl(imgObj.dataUrl));
             results.push({
               alt: alt || (imgObj && imgObj.name) || 'Imagen',
-              rawAlt: parsedAlt.rawAlt,
-              widthCss: parsedAlt.widthCss,
-              widthType: parsedAlt.widthType,
-              widthValue: parsedAlt.widthValue,
-              widthToken: parsedAlt.widthToken,
-              matchIndex: currentMatchIndex,
               src: rawSrc,
               localId: id,
               dataUrl: valid ? imgObj.dataUrl : '',
@@ -4336,12 +4446,6 @@
           if (safeUrl && /^https?:\/\//i.test(safeUrl)) {
             results.push({
               alt: alt || 'Imagen',
-              rawAlt: parsedAlt.rawAlt,
-              widthCss: parsedAlt.widthCss,
-              widthType: parsedAlt.widthType,
-              widthValue: parsedAlt.widthValue,
-              widthToken: parsedAlt.widthToken,
-              matchIndex: currentMatchIndex,
               src: safeUrl,
               localId: null,
               dataUrl: safeUrl,
@@ -4547,7 +4651,7 @@
 
       function syncNoteContentFromSegments(note, updateStats) {
         if (!note) return;
-        note.content = serializeEditorSegments(state.editorSegments);
+        setActivePageContent(note, serializeEditorSegments(state.editorSegments));
         note.updatedAt = new Date().toISOString();
         indexSingleNote(note);
         scheduleAutosave(note.id);
@@ -4638,16 +4742,19 @@
           dom.noteEditorBlocks.innerHTML = '';
           state.editorSegments = [];
           state.editorRenderedNoteId = null;
+          state.editorRenderedPageIndex = 0;
           state.editorRenderedKey = '';
           return;
         }
         const savedSel = opts.preserveSelection ? getGlobalSelectionFromEditor() : null;
-        const segments = parseEditorSegments(note.content);
+        const pageIdx = getActivePageIndex(note);
+        const segments = parseEditorSegments(getActivePageContent(note));
         const key = getEditorStructureKey(segments);
         const hasImages = segments.some(function (s) { return s.type === 'image-line'; });
 
         state.editorSegments = segments;
         state.editorRenderedNoteId = note.id;
+        state.editorRenderedPageIndex = pageIdx;
         state.editorRenderedKey = key;
 
         const frag = document.createDocumentFragment();
@@ -4690,7 +4797,7 @@
                 state.previewTimer = null;
                 renderNoteStats(activeNote);
                 if (state.mode === 'edit' && !activeNote.deletedAt) {
-                  const nextKey = getEditorStructureKey(parseEditorSegments(activeNote.content));
+                  const nextKey = getEditorStructureKey(parseEditorSegments(getActivePageContent(activeNote)));
                   if (nextKey !== state.editorRenderedKey) {
                     rebuildInlineEditor(activeNote, { preserveSelection: true });
                   }
@@ -4771,12 +4878,12 @@
               renderNoteStats(activeNote);
               const updatedImgs = extractLineImages(seg.value);
               if (updatedImgs.length > 0) {
-                const oldKey = seg.images.map(function (im) { return (im.localId || im.src) + '|' + (im.widthCss || '') + '|' + (im.alt || '') + (im.isMissing ? '?' : ''); }).join(',');
-                const newKey = updatedImgs.map(function (im) { return (im.localId || im.src) + '|' + (im.widthCss || '') + '|' + (im.alt || '') + (im.isMissing ? '?' : ''); }).join(',');
+                const oldKey = seg.images.map(function (im) { return (im.localId || im.src) + (im.isMissing ? '?' : ''); }).join(',');
+                const newKey = updatedImgs.map(function (im) { return (im.localId || im.src) + (im.isMissing ? '?' : ''); }).join(',');
                 if (oldKey !== newKey) {
                   seg.images = updatedImgs;
                   state.editorRenderedKey = getEditorStructureKey(state.editorSegments);
-                  renderImagePreviewList(previewList, seg, linkInput);
+                  renderImagePreviewList(previewList, seg);
                 }
               }
               if (state.searchQuery.trim()) runSearchAndRenderSidebar(false);
@@ -4791,7 +4898,7 @@
                 if (!cur || cur.id !== activeNote.id || state.mode !== 'edit') return;
                 const activeEl = document.activeElement;
                 if (activeEl && activeEl.getAttribute && activeEl.getAttribute('data-seg-idx') === String(idx)) return;
-                const nextKey = getEditorStructureKey(parseEditorSegments(cur.content));
+                const nextKey = getEditorStructureKey(parseEditorSegments(getActivePageContent(cur)));
                 if (nextKey !== state.editorRenderedKey) {
                   rebuildInlineEditor(cur, { preserveSelection: false });
                 }
@@ -4833,7 +4940,7 @@
 
           const previewList = document.createElement('div');
           previewList.className = 'editor-image-preview-list';
-          renderImagePreviewList(previewList, seg, linkInput);
+          renderImagePreviewList(previewList, seg);
 
           block.appendChild(linkInput);
           block.appendChild(previewList);
@@ -4860,15 +4967,8 @@
         }
       }
 
-      function renderImagePreviewList(container, seg, linkInput) {
+      function renderImagePreviewList(container, seg) {
         container.innerHTML = '';
-        const presets = [
-          { label: '25%', token: '25%' },
-          { label: '50%', token: '50%' },
-          { label: '75%', token: '75%' },
-          { label: '100%', token: '100%' },
-          { label: 'Auto', token: '' }
-        ];
         seg.images.forEach(function (im) {
           if (im.isMissing) {
             const miss = document.createElement('div');
@@ -4878,22 +4978,17 @@
             return;
           }
           const fig = document.createElement('div');
-          fig.className = 'editor-image-figure' + (im.widthCss ? ' has-custom-size' : '');
-          if (im.widthCss) fig.style.setProperty('--img-w', im.widthCss);
-
-          const stage = document.createElement('div');
-          stage.className = 'editor-image-stage';
+          fig.className = 'editor-image-figure';
 
           const imgEl = document.createElement('img');
           imgEl.src = im.dataUrl;
           imgEl.alt = im.alt || 'Imagen';
           imgEl.loading = 'lazy';
-          imgEl.draggable = false;
           if (im.isExternal) imgEl.referrerPolicy = 'no-referrer';
           imgEl.addEventListener('click', function () {
             openLightbox(im.dataUrl, im.alt || 'Imagen');
           });
-          stage.appendChild(imgEl);
+          fig.appendChild(imgEl);
 
           const rmBtn = document.createElement('button');
           rmBtn.type = 'button';
@@ -4909,153 +5004,7 @@
               removeExternalImageLineFromActiveNote(seg.value, im.src);
             }
           });
-          stage.appendChild(rmBtn);
-
-          const sizeBadge = document.createElement('div');
-          sizeBadge.className = 'editor-image-size-badge';
-          sizeBadge.setAttribute('aria-hidden', 'true');
-          stage.appendChild(sizeBadge);
-
-          const sizeBar = document.createElement('div');
-          sizeBar.className = 'editor-image-size-bar';
-          sizeBar.setAttribute('role', 'group');
-          sizeBar.setAttribute('aria-label', 'Tamaño de la imagen');
-          const presetButtons = [];
-
-          function syncPresetButtons() {
-            presetButtons.forEach(function (entry) {
-              const active = entry.token === ''
-                ? !im.widthCss
-                : im.widthToken === entry.token;
-              entry.btn.classList.toggle('active', active);
-              entry.btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-            });
-          }
-
-          function applySizeToken(nextToken) {
-            const activeNote = getActiveNote();
-            if (!activeNote || activeNote.deletedAt) return;
-            const parsedToken = parseImageAltAndSize(nextToken ? 'x|' + nextToken : 'x');
-            im.widthCss = nextToken ? parsedToken.widthCss : '';
-            im.widthType = nextToken ? parsedToken.widthType : '';
-            im.widthValue = nextToken ? parsedToken.widthValue : null;
-            im.widthToken = nextToken ? parsedToken.widthToken : '';
-            if (im.widthCss) {
-              fig.classList.add('has-custom-size');
-              fig.style.setProperty('--img-w', im.widthCss);
-            } else {
-              fig.classList.remove('has-custom-size');
-              fig.style.removeProperty('--img-w');
-            }
-            const updatedLine = updateImageSizeInLine(seg.value, im.matchIndex, im.widthToken);
-            seg.value = updatedLine;
-            if (linkInput) {
-              linkInput.value = updatedLine;
-              resizeSingleTextarea(linkInput);
-            }
-            syncPresetButtons();
-            syncNoteContentFromSegments(activeNote, false);
-          }
-
-          presets.forEach(function (preset) {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'editor-image-size-btn';
-            btn.textContent = preset.label;
-            btn.title = preset.token ? 'Ajustar ancho al ' + preset.label : 'Tamaño automático original';
-            btn.setAttribute('aria-label', preset.token ? 'Ajustar imagen al ' + preset.label : 'Restablecer tamaño automático de la imagen');
-            btn.addEventListener('click', function (e) {
-              e.stopPropagation();
-              applySizeToken(preset.token);
-            });
-            sizeBar.appendChild(btn);
-            presetButtons.push({ btn: btn, token: preset.token });
-          });
-          syncPresetButtons();
-
-          function bindResizeControl(ctrl) {
-            ctrl.addEventListener('click', function (e) { e.stopPropagation(); });
-            ctrl.addEventListener('dblclick', function (e) {
-              e.preventDefault();
-              e.stopPropagation();
-              applySizeToken('');
-            });
-            ctrl.addEventListener('pointerdown', function (e) {
-              if (e.pointerType === 'mouse' && e.button !== 0) return;
-              const activeNote = getActiveNote();
-              if (!activeNote || activeNote.deletedAt) return;
-              e.preventDefault();
-              e.stopPropagation();
-
-              const startX = e.clientX;
-              const startRect = imgEl.getBoundingClientRect();
-              const startWidth = Math.max(80, Math.round(startRect.width || 240));
-              const maxWidth = Math.max(160, Math.round(container.clientWidth || (dom.noteEditorBlocks ? dom.noteEditorBlocks.clientWidth : 720) || 720));
-              let latestWidth = startWidth;
-              let moved = false;
-
-              fig.classList.add('is-resizing');
-              fig.classList.add('has-custom-size');
-              fig.style.setProperty('--img-w', startWidth + 'px');
-              sizeBadge.textContent = startWidth + ' px';
-
-              const pointerId = e.pointerId;
-              if (typeof ctrl.setPointerCapture === 'function') {
-                try { ctrl.setPointerCapture(pointerId); } catch (_) {}
-              }
-
-              function onMove(moveEvent) {
-                if (moveEvent.pointerId !== pointerId) return;
-                const dx = moveEvent.clientX - startX;
-                if (Math.abs(dx) >= 2) moved = true;
-                latestWidth = Math.max(80, Math.min(maxWidth, Math.round(startWidth + dx)));
-                fig.style.setProperty('--img-w', latestWidth + 'px');
-                sizeBadge.textContent = latestWidth + ' px';
-              }
-
-              function finish(endEvent) {
-                if (endEvent && endEvent.pointerId !== pointerId) return;
-                window.removeEventListener('pointermove', onMove);
-                window.removeEventListener('pointerup', finish);
-                window.removeEventListener('pointercancel', finish);
-                if (typeof ctrl.releasePointerCapture === 'function') {
-                  try { ctrl.releasePointerCapture(pointerId); } catch (_) {}
-                }
-                fig.classList.remove('is-resizing');
-                if (moved) {
-                  applySizeToken(String(latestWidth));
-                } else if (im.widthCss) {
-                  fig.style.setProperty('--img-w', im.widthCss);
-                } else {
-                  fig.classList.remove('has-custom-size');
-                  fig.style.removeProperty('--img-w');
-                }
-              }
-
-              window.addEventListener('pointermove', onMove);
-              window.addEventListener('pointerup', finish);
-              window.addEventListener('pointercancel', finish);
-            });
-          }
-
-          const resizeEdge = document.createElement('div');
-          resizeEdge.className = 'editor-image-resize-edge';
-          resizeEdge.title = 'Arrastra para cambiar el tamaño (doble clic para restablecer)';
-          resizeEdge.setAttribute('aria-hidden', 'true');
-          bindResizeControl(resizeEdge);
-          stage.appendChild(resizeEdge);
-
-          const resizeHandle = document.createElement('button');
-          resizeHandle.type = 'button';
-          resizeHandle.className = 'editor-image-resize-handle';
-          resizeHandle.title = 'Arrastra para cambiar el tamaño (doble clic para Auto)';
-          resizeHandle.setAttribute('aria-label', 'Cambiar tamaño de la imagen');
-          resizeHandle.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 13L13 9M5 13L13 5"/></svg>';
-          bindResizeControl(resizeHandle);
-          stage.appendChild(resizeHandle);
-
-          fig.appendChild(stage);
-          fig.appendChild(sizeBar);
+          fig.appendChild(rmBtn);
           container.appendChild(fig);
         });
       }
@@ -5066,7 +5015,10 @@
         const confirmed = await openConfirmModal({ title: 'Eliminar imagen', message: 'Se quitará el enlace de esta imagen de la clase.', confirmText: 'Eliminar', danger: true });
         if (!confirmed) return;
         const escaped = String(srcUrl || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        note.content = note.content.replace(new RegExp('\\n?!\\[[^\\]]*\\]\\(' + escaped + '\\)\\n?', 'g'), '\n').replace(/\n{3,}/g, '\n\n').trimEnd();
+        const imgRe = new RegExp('\\n?!\\[[^\\]]*\\]\\(' + escaped + '\\)\\n?', 'g');
+        note.content = joinNotePages(splitNotePages(note.content).map(function (pageText) {
+          return pageText.replace(imgRe, '\n').replace(/\n{3,}/g, '\n\n').trimEnd();
+        }));
         note.updatedAt = new Date().toISOString();
         indexSingleNote(note);
         await saveNoteNow(note, false);
@@ -5076,12 +5028,17 @@
 
       function renderPreviewContent(note) {
         if (!note) return;
-        if (note.content.trim()) {
-          const rendered = renderMarkdownWithToc(note.content);
+        const pages = splitNotePages(note.content);
+        const pageIdx = getActivePageIndex(note);
+        const pageContent = pages[pageIdx] || '';
+        if (pageContent.trim()) {
+          const rendered = renderMarkdownWithToc(pageContent);
           dom.noteContentPreview.innerHTML = rendered.html;
           renderNoteToc(rendered.headings);
         } else {
-          dom.noteContentPreview.innerHTML = '<p class="preview-empty">Esta clase aún no tiene contenido.</p>';
+          dom.noteContentPreview.innerHTML = pages.length > 1
+            ? '<p class="preview-empty">Esta hoja está vacía.</p>'
+            : '<p class="preview-empty">Esta clase aún no tiene contenido.</p>';
           renderNoteToc([]);
         }
       }
@@ -5192,17 +5149,36 @@
         dom.noteEditorBlocks.classList.toggle('hidden', !isEditing);
         dom.noteContentPreview.classList.toggle('hidden', isEditing);
 
+        const pages = splitNotePages(note.content);
+        const activePageIdx = getActivePageIndex(note);
+        if (dom.bookPageStage) {
+          dom.bookPageStage.classList.toggle('is-book', pages.length > 1);
+          if (state.lastPageFlipDir) {
+            const flipClass = state.lastPageFlipDir === 'prev' ? 'flip-prev' : 'flip-next';
+            state.lastPageFlipDir = null;
+            dom.bookPageStage.classList.remove('flip-next', 'flip-prev');
+            void dom.bookPageStage.offsetWidth;
+            dom.bookPageStage.classList.add(flipClass);
+          }
+        }
+
         renderNoteTags(note);
         renderNoteStats(note);
 
         if (isEditing) {
           dom.noteToc.classList.add('hidden');
           dom.noteImagesStrip.classList.add('hidden');
-          const desiredKey = getEditorStructureKey(parseEditorSegments(note.content));
+          const activePageText = pages[activePageIdx] || '';
+          const desiredKey = getEditorStructureKey(parseEditorSegments(activePageText));
           const serializedCurrent = serializeEditorSegments(state.editorSegments);
-          if (state.editorRenderedNoteId !== note.id || state.editorRenderedKey !== desiredKey || serializedCurrent !== String(note.content || '').replace(/\r\n?/g, '\n')) {
-            const sameNote = state.editorRenderedNoteId === note.id;
-            rebuildInlineEditor(note, { preserveSelection: sameNote && dom.noteEditorBlocks.contains(document.activeElement) });
+          if (
+            state.editorRenderedNoteId !== note.id ||
+            state.editorRenderedPageIndex !== activePageIdx ||
+            state.editorRenderedKey !== desiredKey ||
+            serializedCurrent !== activePageText
+          ) {
+            const sameNoteAndPage = state.editorRenderedNoteId === note.id && state.editorRenderedPageIndex === activePageIdx;
+            rebuildInlineEditor(note, { preserveSelection: sameNoteAndPage && dom.noteEditorBlocks.contains(document.activeElement) });
           } else {
             autoResizeTextarea();
           }
@@ -5210,6 +5186,173 @@
           dom.noteImagesStrip.classList.add('hidden');
           renderPreviewContent(note);
         }
+
+        renderBookPageBar(note, isEditing, isTrashed);
+      }
+
+      function renderBookPageBar(note, isEditing, isTrashed) {
+        if (!dom.pageBookBar || !note) return;
+        const pages = splitNotePages(note.content);
+        const total = pages.length;
+        const current = getActivePageIndex(note);
+        const readOnly = isTrashed || !isEditing;
+
+        if (dom.pagePrevBtn) dom.pagePrevBtn.disabled = current <= 0;
+        if (dom.pageNextBtn) dom.pageNextBtn.disabled = current >= total - 1;
+        if (dom.pageAddBtn) {
+          dom.pageAddBtn.classList.toggle('hidden', isTrashed);
+          dom.pageAddBtn.disabled = isTrashed;
+        }
+        if (dom.pageDeleteBtn) {
+          dom.pageDeleteBtn.classList.toggle('hidden', isTrashed || total <= 1);
+          dom.pageDeleteBtn.disabled = isTrashed || total <= 1;
+        }
+
+        if (!dom.pageIndicatorWrap) return;
+        dom.pageIndicatorWrap.innerHTML = '';
+
+        const compact = document.createElement('span');
+        compact.className = 'page-book-compact-label';
+        compact.textContent = 'Hoja ' + (current + 1) + ' / ' + total;
+        dom.pageIndicatorWrap.appendChild(compact);
+
+        if (total <= 10 && total > 1) {
+          const pills = document.createElement('div');
+          pills.className = 'page-book-pills';
+          pills.setAttribute('role', 'tablist');
+          pills.setAttribute('aria-label', 'Seleccionar hoja');
+          for (let i = 0; i < total; i++) {
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = 'page-pill-btn' + (i === current ? ' active' : '');
+            pill.textContent = String(i + 1);
+            pill.setAttribute('role', 'tab');
+            pill.setAttribute('aria-selected', i === current ? 'true' : 'false');
+            pill.setAttribute('aria-label', 'Ir a la hoja ' + (i + 1));
+            pill.title = 'Hoja ' + (i + 1);
+            (function (targetIdx) {
+              pill.addEventListener('click', function () { goToPage(targetIdx); });
+            })(i);
+            pills.appendChild(pill);
+          }
+          dom.pageIndicatorWrap.appendChild(pills);
+        } else if (total > 10) {
+          const labelA = document.createElement('span');
+          labelA.className = 'page-book-label page-book-btn-text-mobile-hide';
+          labelA.textContent = 'Hoja';
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.className = 'page-jump-input page-book-btn-text-mobile-hide';
+          input.min = '1';
+          input.max = String(total);
+          input.value = String(current + 1);
+          input.setAttribute('aria-label', 'Ir al número de hoja');
+          input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const num = parseInt(input.value, 10);
+              if (!isNaN(num)) goToPage(num - 1);
+            }
+          });
+          input.addEventListener('change', function () {
+            const num = parseInt(input.value, 10);
+            if (!isNaN(num)) goToPage(num - 1);
+          });
+          const labelB = document.createElement('span');
+          labelB.className = 'page-book-label page-book-btn-text-mobile-hide';
+          labelB.textContent = 'de ' + total;
+          dom.pageIndicatorWrap.appendChild(labelA);
+          dom.pageIndicatorWrap.appendChild(input);
+          dom.pageIndicatorWrap.appendChild(labelB);
+        } else {
+          const singleLabel = document.createElement('span');
+          singleLabel.className = 'page-book-label page-book-btn-text-mobile-hide';
+          singleLabel.textContent = readOnly ? 'Hoja 1 de 1' : 'Hoja 1 de 1';
+          dom.pageIndicatorWrap.appendChild(singleLabel);
+        }
+      }
+
+      async function goToPage(targetIndex, options) {
+        const opts = options || {};
+        const note = getActiveNote();
+        if (!note) return;
+        const pages = splitNotePages(note.content);
+        const current = getActivePageIndex(note);
+        const clamped = Math.max(0, Math.min(pages.length - 1, Number(targetIndex) || 0));
+        if (clamped === current && !opts.force) return;
+        cancelPendingScrollRestore();
+        if (state.previewTimer) { clearTimeout(state.previewTimer); state.previewTimer = null; }
+        await flushPendingSave();
+        state.activePageIndexByNote.set(note.id, clamped);
+        state.lastPageFlipDir = opts.dir || (clamped > current ? 'next' : 'prev');
+        renderWorkspace();
+        if (dom.editorScroll) dom.editorScroll.scrollTop = 0;
+        if (opts.focusEditor && state.mode === 'edit' && !note.deletedAt) {
+          focusEditorSegment(0, 0);
+        }
+      }
+
+      async function addPageAfterCurrent() {
+        const note = getActiveNote();
+        if (!note || note.deletedAt) return;
+        if (state.conflictInfo && state.conflictInfo.noteId === note.id) {
+          showToast('Resuelve primero el conflicto con la otra pestaña.', 'error');
+          return;
+        }
+        cancelPendingScrollRestore();
+        if (state.previewTimer) { clearTimeout(state.previewTimer); state.previewTimer = null; }
+        await flushPendingSave();
+        const pages = splitNotePages(note.content);
+        const current = getActivePageIndex(note);
+        const insertAt = current + 1;
+        pages.splice(insertAt, 0, '');
+        note.content = joinNotePages(pages);
+        note.updatedAt = new Date().toISOString();
+        indexSingleNote(note);
+        state.activePageIndexByNote.set(note.id, insertAt);
+        state.lastPageFlipDir = 'next';
+        renderWorkspace();
+        if (dom.editorScroll) dom.editorScroll.scrollTop = 0;
+        if (state.mode === 'edit') focusEditorSegment(0, 0);
+        await saveNoteNow(note, false);
+        showToast('Hoja ' + (insertAt + 1) + ' añadida', 'success');
+      }
+
+      async function deleteCurrentPage() {
+        const note = getActiveNote();
+        if (!note || note.deletedAt) return;
+        if (state.conflictInfo && state.conflictInfo.noteId === note.id) {
+          showToast('Resuelve primero el conflicto con la otra pestaña.', 'error');
+          return;
+        }
+        await flushPendingSave();
+        const pages = splitNotePages(note.content);
+        if (pages.length <= 1) {
+          showToast('La clase necesita al menos una hoja.', 'error');
+          return;
+        }
+        const current = getActivePageIndex(note);
+        const pageContent = pages[current] || '';
+        if (pageContent.trim().length > 0) {
+          const confirmed = await openConfirmModal({
+            title: 'Eliminar hoja ' + (current + 1),
+            message: 'Se borrará el contenido de esta hoja (' + (current + 1) + ' de ' + pages.length + '). Las demás hojas se conservarán intactas.',
+            confirmText: 'Eliminar hoja',
+            danger: true
+          });
+          if (!confirmed) return;
+        }
+        pages.splice(current, 1);
+        const nextIdx = Math.min(current, pages.length - 1);
+        note.content = joinNotePages(pages);
+        note.updatedAt = new Date().toISOString();
+        indexSingleNote(note);
+        state.activePageIndexByNote.set(note.id, nextIdx);
+        state.lastPageFlipDir = current > 0 ? 'prev' : 'next';
+        renderWorkspace();
+        if (dom.editorScroll) dom.editorScroll.scrollTop = 0;
+        await saveNoteNow(note, false);
+        showToast('Hoja eliminada');
       }
 
       function renderNoteImagesStrip(note) {
@@ -5320,13 +5463,13 @@
 
           state.images[id] = imgRec;
           const sel = getGlobalSelectionFromEditor();
-          const currentText = note.content || '';
+          const currentText = getActivePageContent(note);
           const before = currentText.slice(0, sel.start);
           const after = currentText.slice(sel.end);
           const lead = before.length > 0 && !before.endsWith('\n') ? '\n' : '';
           const trail = after.length > 0 && !after.startsWith('\n') ? '\n' : '';
           const snippet = lead + '![' + imgRec.name + '](img://' + id + ')' + trail;
-          note.content = before + snippet + after;
+          setActivePageContent(note, before + snippet + after);
           note.updatedAt = new Date().toISOString();
           indexSingleNote(note);
           rebuildInlineEditor(note, { focusAfterImageId: id });
@@ -5353,7 +5496,10 @@
         const confirmed = await openConfirmModal({ title: 'Eliminar imagen', message: 'Se quitará la imagen de esta clase.', confirmText: 'Eliminar', danger: true });
         if (!confirmed) return;
         const escaped = imgId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        note.content = note.content.replace(new RegExp('\\n?!\\[[^\\]]*\\]\\(img://' + escaped + '\\)\\n?', 'g'), '\n').replace(/\n{3,}/g, '\n\n').trimEnd();
+        const imgRe = new RegExp('\\n?!\\[[^\\]]*\\]\\(img://' + escaped + '\\)\\n?', 'g');
+        note.content = joinNotePages(splitNotePages(note.content).map(function (pageText) {
+          return pageText.replace(imgRe, '\n').replace(/\n{3,}/g, '\n\n').trimEnd();
+        }));
         note.updatedAt = new Date().toISOString();
         indexSingleNote(note);
         await saveNoteNow(note, false);
@@ -5744,7 +5890,9 @@
         const note = getActiveNote();
         if (!note) return;
         await flushPendingSave();
-        const portable = String(note.content || '').replace(/!\[([^\]]*)\]\(img:\/\/([a-zA-Z0-9_-]+)\)/g, function (m, alt, id) {
+        const pages = splitNotePages(note.content);
+        const joinedForExport = pages.length > 1 ? pages.join('\n\n---\n\n') : pages[0];
+        const portable = String(joinedForExport || '').replace(/!\[([^\]]*)\]\(img:\/\/([a-zA-Z0-9_-]+)\)/g, function (m, alt, id) {
           const im = state.images[id];
           return im && isSafeImageDataUrl(im.dataUrl) ? '![' + alt + '](' + im.dataUrl + ')' : m;
         });
@@ -5767,42 +5915,399 @@
         dom.appShell.classList.toggle('sidebar-collapsed', state.sidebarCollapsed);
       }
 
+      function getStickyToolbarHeight() {
+        if (state.mode !== 'edit' || !dom.mdToolbar || dom.mdToolbar.classList.contains('hidden')) return 0;
+        const rect = dom.mdToolbar.getBoundingClientRect();
+        return Math.max(0, Math.round(rect.height || 0));
+      }
+
+      function computeSegmentLineRanges(segments) {
+        const ranges = [];
+        let cursor = 0;
+        for (let i = 0; i < (segments || []).length; i++) {
+          const seg = segments[i];
+          const emitted = !(seg.type === 'text' && seg.virtual && seg.value === '');
+          if (!emitted) {
+            ranges.push({ idx: i, type: seg.type, start: cursor, end: cursor, lineCount: 0, emitted: false });
+            continue;
+          }
+          const lineCount = String(seg.value || '').split('\n').length;
+          ranges.push({ idx: i, type: seg.type, start: cursor, end: cursor + lineCount - 1, lineCount: lineCount, emitted: true });
+          cursor += lineCount;
+        }
+        return ranges;
+      }
+
+      function getTextareaLineCharOffset(value, targetLineInSeg) {
+        const str = String(value || '');
+        const lines = str.split('\n');
+        const clamped = Math.max(0, Math.min(Math.floor(Number(targetLineInSeg) || 0), Math.max(0, lines.length - 1)));
+        let offset = 0;
+        for (let i = 0; i < clamped; i++) offset += lines[i].length + 1;
+        return offset;
+      }
+
+      function measureTextareaOffsetY(ta, charOffset) {
+        if (!ta) return null;
+        const val = String(ta.value || '');
+        const clamped = Math.max(0, Math.min(val.length, Number(charOffset) || 0));
+        if (typeof window.getComputedStyle !== 'function' || !document.body) {
+          const totalLines = Math.max(1, val.split('\n').length);
+          const lineIdx = val.slice(0, clamped).split('\n').length - 1;
+          return (lineIdx / totalLines) * Math.max(1, ta.offsetHeight || ta.scrollHeight || 0);
+        }
+        let mirror = null;
+        try {
+          const cs = window.getComputedStyle(ta);
+          mirror = document.createElement('div');
+          mirror.setAttribute('aria-hidden', 'true');
+          const props = [
+            'boxSizing', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle',
+            'letterSpacing', 'lineHeight', 'textTransform', 'wordSpacing', 'textIndent',
+            'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+            'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
+            'tabSize'
+          ];
+          mirror.style.position = 'fixed';
+          mirror.style.top = '-9999px';
+          mirror.style.left = '-9999px';
+          mirror.style.visibility = 'hidden';
+          mirror.style.pointerEvents = 'none';
+          mirror.style.whiteSpace = 'pre-wrap';
+          mirror.style.overflowWrap = 'break-word';
+          mirror.style.wordBreak = 'break-word';
+          mirror.style.width = (ta.clientWidth || ta.getBoundingClientRect().width || 600) + 'px';
+          props.forEach(function (p) {
+            if (cs[p] !== undefined) mirror.style[p] = cs[p];
+          });
+          mirror.appendChild(document.createTextNode(val.slice(0, clamped)));
+          const marker = document.createElement('span');
+          marker.textContent = '\u200b';
+          mirror.appendChild(marker);
+          document.body.appendChild(mirror);
+          const mirrorRect = mirror.getBoundingClientRect();
+          const markerRect = marker.getBoundingClientRect();
+          return Math.max(0, markerRect.top - mirrorRect.top);
+        } catch (_) {
+          const totalLines = Math.max(1, val.split('\n').length);
+          const lineIdx = val.slice(0, clamped).split('\n').length - 1;
+          return (lineIdx / totalLines) * Math.max(1, ta.offsetHeight || ta.scrollHeight || 0);
+        } finally {
+          if (mirror && mirror.parentNode) mirror.parentNode.removeChild(mirror);
+        }
+      }
+
+      function estimateLineFromTextareaY(ta, relY, segStart, segEnd) {
+        const lineCount = Math.max(1, segEnd - segStart + 1);
+        const h = Math.max(1, (ta.getBoundingClientRect && ta.getBoundingClientRect().height) || ta.offsetHeight || 1);
+        const frac = Math.min(1, Math.max(0, relY / h));
+        if (lineCount <= 1) return segStart + frac;
+        const lines = String(ta.value || '').split('\n');
+        let lo = 0, hi = lineCount - 1;
+        while (lo < hi) {
+          const mid = Math.floor((lo + hi + 1) / 2);
+          const midOffset = getTextareaLineCharOffset(ta.value, mid);
+          const midY = measureTextareaOffsetY(ta, midOffset);
+          if (midY !== null && midY <= relY) lo = mid;
+          else hi = mid - 1;
+        }
+        const yLo = measureTextareaOffsetY(ta, getTextareaLineCharOffset(ta.value, lo));
+        const nextY = lo + 1 < lines.length
+          ? measureTextareaOffsetY(ta, getTextareaLineCharOffset(ta.value, lo + 1))
+          : h;
+        if (yLo !== null && nextY !== null && nextY > yLo) {
+          const intra = Math.min(0.99, Math.max(0, (relY - yLo) / (nextY - yLo)));
+          return segStart + lo + intra;
+        }
+        return segStart + frac * lineCount;
+      }
+
+      function getPreviewBlockElements() {
+        if (!dom.noteContentPreview || typeof dom.noteContentPreview.querySelectorAll !== 'function') return [];
+        return Array.from(dom.noteContentPreview.children || []).filter(function (el) {
+          return el && typeof el.getAttribute === 'function' && el.getAttribute('data-src-start') !== null;
+        });
+      }
+
       function getEditorContentTopOffset(scroller, bodyEl) {
         if (!scroller || !bodyEl) return 0;
         return bodyEl.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
       }
 
+      function cancelPendingScrollRestore() {
+        state.scrollRestoreToken++;
+      }
+
       function captureEditorScrollPosition() {
         const scroller = dom.editorScroll;
-        if (!scroller) return { mode: 'top', ratio: 0, scrollTop: 0 };
+        if (!scroller) return { mode: 'top', ratio: 0, line: 0, viewportOffset: 0, scrollTop: 0 };
         const scrollTop = scroller.scrollTop;
         const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-        if (scrollTop <= 2) return { mode: 'top', ratio: 0, scrollTop: 0 };
-        if (maxScroll > 0 && maxScroll - scrollTop <= 2) return { mode: 'bottom', ratio: 1, scrollTop: scrollTop };
+        const scrollerRect = scroller.getBoundingClientRect();
+        const toolbarH = getStickyToolbarHeight();
+        const readableTop = scrollerRect.top + toolbarH;
+        const anchorY = readableTop + 12;
+
+        // Si estamos en modo edición y el cursor está enfocado y visible, usamos su línea exacta
+        if (state.mode === 'edit') {
+          const active = document.activeElement;
+          const ranges = computeSegmentLineRanges(state.editorSegments);
+          if (active && dom.noteEditorBlocks && dom.noteEditorBlocks.contains(active) && active.hasAttribute('data-seg-idx')) {
+            const segIdx = Number(active.getAttribute('data-seg-idx'));
+            const range = ranges[segIdx];
+            if (range && range.emitted) {
+              const selStart = active.selectionStart || 0;
+              const selEnd = active.selectionEnd || 0;
+              const beforeLines = String(active.value || '').slice(0, selStart).split('\n').length - 1;
+              const cursorLine = range.start + beforeLines;
+              state.lastEditCursor = {
+                noteId: state.activeNoteId,
+                segIdx: segIdx,
+                selStart: selStart,
+                selEnd: selEnd,
+                line: cursorLine
+              };
+              const taRect = active.getBoundingClientRect();
+              const caretRelY = measureTextareaOffsetY(active, selStart);
+              if (caretRelY !== null) {
+                const caretScreenY = taRect.top + caretRelY;
+                if (caretScreenY >= readableTop - 8 && caretScreenY <= scrollerRect.bottom - 12) {
+                  return {
+                    mode: 'line',
+                    line: cursorLine,
+                    viewportOffset: Math.max(0, caretScreenY - readableTop),
+                    ratio: maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0,
+                    scrollTop: scrollTop
+                  };
+                }
+              }
+            }
+          }
+
+          if (scrollTop <= 2) return { mode: 'top', ratio: 0, line: 0, viewportOffset: 0, scrollTop: 0 };
+          if (maxScroll > 0 && maxScroll - scrollTop <= 2) {
+            return { mode: 'bottom', ratio: 1, line: Infinity, viewportOffset: 0, scrollTop: scrollTop };
+          }
+
+          const bodyTop = getEditorContentTopOffset(scroller, dom.noteEditorBlocks);
+          if (scrollTop + toolbarH < bodyTop) {
+            return { mode: 'header', ratio: 0, line: 0, viewportOffset: 0, scrollTop: scrollTop };
+          }
+
+          for (let i = 0; i < ranges.length; i++) {
+            const range = ranges[i];
+            if (!range.emitted) continue;
+            const segEl = getEditorInputElByIndex(range.idx);
+            if (!segEl) continue;
+            const boxEl = range.type === 'image-line' && segEl.closest ? (segEl.closest('.editor-image-block') || segEl) : segEl;
+            const rect = boxEl.getBoundingClientRect();
+            if (rect.bottom <= anchorY) continue;
+            if (range.type === 'image-line') {
+              const frac = Math.min(1, Math.max(0, (anchorY - rect.top) / Math.max(1, rect.height)));
+              return {
+                mode: 'line',
+                line: range.start + frac,
+                viewportOffset: rect.top >= readableTop ? rect.top - readableTop : 12,
+                ratio: maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0,
+                scrollTop: scrollTop
+              };
+            }
+            const line = rect.top >= readableTop
+              ? range.start
+              : estimateLineFromTextareaY(segEl, anchorY - rect.top, range.start, range.end);
+            return {
+              mode: 'line',
+              line: line,
+              viewportOffset: rect.top >= readableTop ? rect.top - readableTop : 12,
+              ratio: maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0,
+              scrollTop: scrollTop
+            };
+          }
+        } else {
+          if (scrollTop <= 2) return { mode: 'top', ratio: 0, line: 0, viewportOffset: 0, scrollTop: 0 };
+          if (maxScroll > 0 && maxScroll - scrollTop <= 2) {
+            return { mode: 'bottom', ratio: 1, line: Infinity, viewportOffset: 0, scrollTop: scrollTop };
+          }
+
+          const bodyTop = getEditorContentTopOffset(scroller, dom.noteContentPreview);
+          if (scrollTop < bodyTop) {
+            return { mode: 'header', ratio: 0, line: 0, viewportOffset: 0, scrollTop: scrollTop };
+          }
+
+          const blocks = getPreviewBlockElements();
+          for (let i = 0; i < blocks.length; i++) {
+            const el = blocks[i];
+            const rect = el.getBoundingClientRect();
+            if (rect.bottom <= anchorY) continue;
+            const s = Number(el.getAttribute('data-src-start')) || 0;
+            const e = Number(el.getAttribute('data-src-end'));
+            const endLine = Number.isFinite(e) ? Math.max(s, e) : s;
+            if (rect.top >= readableTop) {
+              return {
+                mode: 'line',
+                line: s,
+                viewportOffset: rect.top - readableTop,
+                ratio: maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0,
+                scrollTop: scrollTop
+              };
+            }
+            const frac = Math.min(1, Math.max(0, (anchorY - rect.top) / Math.max(1, rect.height)));
+            return {
+              mode: 'line',
+              line: s + frac * (endLine - s + 1),
+              viewportOffset: 12,
+              ratio: maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0,
+              scrollTop: scrollTop
+            };
+          }
+        }
 
         const bodyEl = state.mode === 'edit' ? dom.noteEditorBlocks : dom.noteContentPreview;
         const bodyHeight = bodyEl ? bodyEl.offsetHeight : 0;
         const bodyTop = getEditorContentTopOffset(scroller, bodyEl);
-        if (scrollTop < bodyTop) {
-          return { mode: 'header', ratio: 0, scrollTop: scrollTop };
-        }
-        const visibleTopInBody = scrollTop - bodyTop;
+        const visibleTopInBody = Math.max(0, scrollTop - bodyTop);
         const ratio = bodyHeight > 0
           ? Math.min(1, Math.max(0, visibleTopInBody / Math.max(1, bodyHeight)))
           : (maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0);
-        return { mode: 'body', ratio: ratio, scrollTop: scrollTop };
+        return { mode: 'body', ratio: ratio, line: 0, viewportOffset: 12, scrollTop: scrollTop };
+      }
+
+      function computeTargetScrollTopForLine(scroller, snapshot) {
+        const scrollerRect = scroller.getBoundingClientRect();
+        const toolbarH = getStickyToolbarHeight();
+        const targetOffset = Math.max(0, Number(snapshot.viewportOffset) || 0);
+        const targetLine = Math.max(0, Number(snapshot.line) || 0);
+
+        if (state.mode === 'preview') {
+          const blocks = getPreviewBlockElements();
+          if (blocks.length === 0) return null;
+          let matched = null;
+          let nextAfter = null;
+          for (let i = 0; i < blocks.length; i++) {
+            const el = blocks[i];
+            const s = Number(el.getAttribute('data-src-start')) || 0;
+            const e = Number(el.getAttribute('data-src-end'));
+            const endLine = Number.isFinite(e) ? Math.max(s, e) : s;
+            if (targetLine >= s && targetLine < endLine + 1) {
+              matched = { el: el, start: s, end: endLine };
+              break;
+            }
+            if (s > targetLine && !nextAfter) {
+              nextAfter = { el: el, start: s, end: endLine };
+            }
+          }
+          if (!matched) {
+            matched = nextAfter || (function () {
+              const last = blocks[blocks.length - 1];
+              const s = Number(last.getAttribute('data-src-start')) || 0;
+              const e = Number(last.getAttribute('data-src-end'));
+              return { el: last, start: s, end: Number.isFinite(e) ? Math.max(s, e) : s };
+            })();
+          }
+          const rect = matched.el.getBoundingClientRect();
+          const elTopInScroller = rect.top - scrollerRect.top + scroller.scrollTop;
+          const frac = Math.min(1, Math.max(0, (targetLine - matched.start) / Math.max(1, matched.end - matched.start + 1)));
+          return elTopInScroller + frac * rect.height - toolbarH - targetOffset;
+        }
+
+        // Modo edición
+        const ranges = computeSegmentLineRanges(state.editorSegments).filter(function (r) { return r.emitted; });
+        if (ranges.length === 0) return null;
+        let range = ranges.find(function (r) { return targetLine >= r.start && targetLine < r.end + 1; });
+        if (!range) {
+          range = ranges.find(function (r) { return r.start > targetLine; }) || ranges[ranges.length - 1];
+        }
+        const segEl = getEditorInputElByIndex(range.idx);
+        if (!segEl) return null;
+        const boxEl = range.type === 'image-line' && segEl.closest ? (segEl.closest('.editor-image-block') || segEl) : segEl;
+        const rect = boxEl.getBoundingClientRect();
+        const elTopInScroller = rect.top - scrollerRect.top + scroller.scrollTop;
+        if (range.type === 'image-line') {
+          const frac = Math.min(1, Math.max(0, targetLine - range.start));
+          return elTopInScroller + frac * rect.height - toolbarH - targetOffset;
+        }
+        const lineInSeg = Math.max(0, Math.min(Math.max(0, range.lineCount - 1), Math.floor(targetLine - range.start)));
+        const intra = Math.max(0, Math.min(0.99, (targetLine - range.start) - lineInSeg));
+        const y0 = measureTextareaOffsetY(segEl, getTextareaLineCharOffset(segEl.value, lineInSeg));
+        const y1 = lineInSeg + 1 < range.lineCount
+          ? measureTextareaOffsetY(segEl, getTextareaLineCharOffset(segEl.value, lineInSeg + 1))
+          : rect.height;
+        const innerY = (y0 !== null && y1 !== null && y1 >= y0)
+          ? y0 + intra * (y1 - y0)
+          : Math.min(1, Math.max(0, (targetLine - range.start) / Math.max(1, range.lineCount))) * rect.height;
+        return elTopInScroller + innerY - toolbarH - targetOffset;
+      }
+
+      function focusEditorAtAnchor(snapshot) {
+        if (!getActiveNote()) return;
+        const ranges = computeSegmentLineRanges(state.editorSegments).filter(function (r) { return r.emitted; });
+        const last = state.lastEditCursor;
+        const canRestorePrev = last &&
+          last.noteId === state.activeNoteId &&
+          snapshot &&
+          (snapshot.mode === 'line'
+            ? Math.abs(snapshot.line - last.line) <= 3
+            : (snapshot.mode === 'top' && last.line <= 3));
+
+        if (canRestorePrev) {
+          const prevEl = getEditorInputElByIndex(last.segIdx);
+          if (prevEl && prevEl.classList && prevEl.classList.contains('editor-segment-textarea')) {
+            state.activeEditorIndex = last.segIdx;
+            const len = String(prevEl.value || '').length;
+            try { prevEl.setSelectionRange(Math.min(last.selStart, len), Math.min(last.selEnd, len)); } catch (_) {}
+            try { prevEl.focus({ preventScroll: true }); } catch (_) { prevEl.focus(); }
+            return;
+          }
+        }
+
+        if (snapshot && snapshot.mode === 'line' && ranges.length > 0) {
+          const targetLine = Math.max(0, Number(snapshot.line) || 0);
+          let range = ranges.find(function (r) { return targetLine >= r.start && targetLine < r.end + 1; });
+          if (!range) range = ranges.find(function (r) { return r.start > targetLine; }) || ranges[ranges.length - 1];
+          if (range && range.type !== 'text') {
+            range = ranges.find(function (r) { return r.type === 'text' && r.start >= range.start; }) ||
+              ranges.slice().reverse().find(function (r) { return r.type === 'text'; }) ||
+              range;
+          }
+          const el = range ? getEditorInputElByIndex(range.idx) : null;
+          if (el) {
+            state.activeEditorIndex = range.idx;
+            if (el.classList && el.classList.contains('editor-segment-textarea')) {
+              const offset = getTextareaLineCharOffset(el.value, Math.max(0, Math.floor(targetLine - range.start)));
+              try { el.setSelectionRange(offset, offset); } catch (_) {}
+            }
+            try { el.focus({ preventScroll: true }); } catch (_) { el.focus(); }
+            return;
+          }
+        }
+
+        const fallbackEl = getPreferredTextEditorEl();
+        if (fallbackEl) {
+          try { fallbackEl.focus({ preventScroll: true }); }
+          catch (_) { fallbackEl.focus(); }
+        }
       }
 
       function restoreEditorScrollPosition(snapshot) {
         const scroller = dom.editorScroll;
         if (!scroller || !snapshot) return;
+        const token = ++state.scrollRestoreToken;
+
         function apply() {
+          if (token !== state.scrollRestoreToken) return;
           const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
           if (snapshot.mode === 'top') { scroller.scrollTop = 0; return; }
           if (snapshot.mode === 'bottom') { scroller.scrollTop = maxScroll; return; }
           if (snapshot.mode === 'header') {
             scroller.scrollTop = Math.min(maxScroll, Math.max(0, snapshot.scrollTop));
             return;
+          }
+          if (snapshot.mode === 'line') {
+            const lineTarget = computeTargetScrollTopForLine(scroller, snapshot);
+            if (lineTarget !== null && Number.isFinite(lineTarget)) {
+              scroller.scrollTop = Math.min(maxScroll, Math.max(0, lineTarget));
+              return;
+            }
           }
           const bodyEl = state.mode === 'edit' ? dom.noteEditorBlocks : dom.noteContentPreview;
           const bodyHeight = bodyEl ? bodyEl.offsetHeight : 0;
@@ -5814,24 +6319,37 @@
             scroller.scrollTop = Math.min(maxScroll, Math.max(0, snapshot.ratio * maxScroll));
           }
         }
+
         apply();
         requestAnimationFrame(apply);
+
+        const bodyEl = state.mode === 'edit' ? dom.noteEditorBlocks : dom.noteContentPreview;
+        if (bodyEl && typeof bodyEl.querySelectorAll === 'function') {
+          const imgs = bodyEl.querySelectorAll('img');
+          imgs.forEach(function (img) {
+            if (img && !img.complete) {
+              const onImgSettled = function () {
+                if (token !== state.scrollRestoreToken) return;
+                apply();
+              };
+              img.addEventListener('load', onImgSettled, { once: true });
+              img.addEventListener('error', onImgSettled, { once: true });
+            }
+          });
+        }
       }
 
       async function setMode(mode) {
         if (state.mode === mode) return;
         if (mode === 'edit' && getActiveNote() && getActiveNote().deletedAt) return;
         if (state.previewTimer) { clearTimeout(state.previewTimer); state.previewTimer = null; }
+        cancelPendingScrollRestore();
         const scrollSnapshot = captureEditorScrollPosition();
         await flushPendingSave();
         state.mode = mode;
         renderWorkspace();
         if (mode === 'edit' && getActiveNote()) {
-          const el = getPreferredTextEditorEl();
-          if (el) {
-            try { el.focus({ preventScroll: true }); }
-            catch (_) { el.focus(); }
-          }
+          focusEditorAtAnchor(scrollSnapshot);
         }
         restoreEditorScrollPosition(scrollSnapshot);
       }
@@ -5987,6 +6505,51 @@
           scope: 'global',
           match: function (e, ctx) { return e.altKey && !e.shiftKey && !ctx.mod && e.code === 'ArrowDown'; },
           run: function () { navigateAdjacentNote(1); }
+        },
+        {
+          id: 'prev-page',
+          group: 'general',
+          groupLabel: 'Atajos generales',
+          label: 'Hoja anterior',
+          description: 'Pasa a la hoja anterior dentro de la clase actual.',
+          combo: 'Alt+Shift+←',
+          scope: 'global',
+          tooltipEl: function () { return dom.pagePrevBtn; },
+          tooltipBase: 'Hoja anterior',
+          match: function (e, ctx) { return e.altKey && e.shiftKey && !ctx.mod && e.code === 'ArrowLeft'; },
+          run: function () {
+            const note = getActiveNote();
+            if (note) goToPage(getActivePageIndex(note) - 1, { dir: 'prev' });
+          }
+        },
+        {
+          id: 'next-page',
+          group: 'general',
+          groupLabel: 'Atajos generales',
+          label: 'Hoja siguiente',
+          description: 'Pasa a la hoja siguiente dentro de la clase actual.',
+          combo: 'Alt+Shift+→',
+          scope: 'global',
+          tooltipEl: function () { return dom.pageNextBtn; },
+          tooltipBase: 'Hoja siguiente',
+          match: function (e, ctx) { return e.altKey && e.shiftKey && !ctx.mod && e.code === 'ArrowRight'; },
+          run: function () {
+            const note = getActiveNote();
+            if (note) goToPage(getActivePageIndex(note) + 1, { dir: 'next' });
+          }
+        },
+        {
+          id: 'add-page',
+          group: 'general',
+          groupLabel: 'Atajos generales',
+          label: 'Nueva hoja',
+          description: 'Agrega una hoja en blanco justo después de la hoja actual.',
+          combo: 'Alt+Shift+N',
+          scope: 'global',
+          tooltipEl: function () { return dom.pageAddBtn; },
+          tooltipBase: 'Agregar hoja nueva',
+          match: function (e, ctx) { return e.altKey && e.shiftKey && !ctx.mod && e.code === 'KeyN'; },
+          run: function () { addPageAfterCurrent(); }
         },
         {
           id: 'trash-note',
@@ -6749,6 +7312,50 @@
 
         dom.editModeBtn.addEventListener('click', function () { setMode('edit'); });
         dom.previewModeBtn.addEventListener('click', function () { setMode('preview'); });
+        if (dom.pagePrevBtn) dom.pagePrevBtn.addEventListener('click', function () {
+          const note = getActiveNote();
+          if (note) goToPage(getActivePageIndex(note) - 1, { dir: 'prev' });
+        });
+        if (dom.pageNextBtn) dom.pageNextBtn.addEventListener('click', function () {
+          const note = getActiveNote();
+          if (note) goToPage(getActivePageIndex(note) + 1, { dir: 'next' });
+        });
+        if (dom.pageAddBtn) dom.pageAddBtn.addEventListener('click', addPageAfterCurrent);
+        if (dom.pageDeleteBtn) dom.pageDeleteBtn.addEventListener('click', deleteCurrentPage);
+        if (dom.bookPageStage) {
+          let swipeStartX = 0;
+          let swipeStartY = 0;
+          let swipeTracking = false;
+          dom.bookPageStage.addEventListener('touchstart', function (e) {
+            swipeTracking = false;
+            if (state.mode !== 'preview' && !(getActiveNote() && getActiveNote().deletedAt)) return;
+            if (!e.touches || e.touches.length !== 1) return;
+            const target = e.target;
+            if (target && target.closest && target.closest('.table-wrap, .code-block, pre, input, textarea, button, a')) return;
+            const note = getActiveNote();
+            if (!note || splitNotePages(note.content).length <= 1) return;
+            swipeStartX = e.touches[0].clientX;
+            swipeStartY = e.touches[0].clientY;
+            swipeTracking = true;
+          }, { passive: true });
+          dom.bookPageStage.addEventListener('touchend', function (e) {
+            if (!swipeTracking) return;
+            swipeTracking = false;
+            if (!e.changedTouches || e.changedTouches.length !== 1) return;
+            const dx = e.changedTouches[0].clientX - swipeStartX;
+            const dy = e.changedTouches[0].clientY - swipeStartY;
+            if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+            const note = getActiveNote();
+            if (!note) return;
+            if (dx < 0) goToPage(getActivePageIndex(note) + 1, { dir: 'next' });
+            else goToPage(getActivePageIndex(note) - 1, { dir: 'prev' });
+          }, { passive: true });
+        }
+        if (dom.editorScroll) {
+          dom.editorScroll.addEventListener('wheel', cancelPendingScrollRestore, { passive: true });
+          dom.editorScroll.addEventListener('touchstart', cancelPendingScrollRestore, { passive: true });
+          dom.editorScroll.addEventListener('pointerdown', cancelPendingScrollRestore, { passive: true });
+        }
 
         // Edición con debounce de 300 ms para guardado, búsqueda y vista previa
         dom.noteTitleInput.addEventListener('input', function () {
