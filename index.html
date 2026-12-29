@@ -1369,6 +1369,228 @@
     .page-book-btn-text-mobile-hide { display: inline; }
     .page-book-compact-label { display: none; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--text-secondary); }
 
+    /* Cabecera de hoja con nombre editable */
+    .book-page-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 0 10px;
+      margin: 0 0 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .book-page-header-badge {
+      flex-shrink: 0;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .book-page-title-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 3px 6px;
+      border-radius: 6px;
+      transition: background-color 120ms ease;
+    }
+    .book-page-title-input::placeholder { color: var(--text-muted); font-weight: 400; }
+    .book-page-title-input:hover { background: var(--bg-hover); }
+    .book-page-title-input:focus { outline: none; background: var(--bg-sidebar); box-shadow: inset 0 0 0 1px var(--accent); }
+    .book-page-title-preview {
+      flex: 1;
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Botón y panel de índice de hojas */
+    .page-book-bar-wrap {
+      position: sticky;
+      bottom: 0;
+      z-index: 12;
+      margin-top: 22px;
+    }
+    .page-book-bar-wrap .page-book-bar {
+      position: static;
+      margin-top: 0;
+    }
+    .page-index-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 240px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 550;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .page-index-btn:hover { background: var(--bg-hover); border-color: var(--border); }
+    .page-index-btn.open { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .page-index-btn-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .page-index-btn-count {
+      flex-shrink: 0;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .page-index-panel {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 8px);
+      max-height: min(56vh, 380px);
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--bg-canvas);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      z-index: 25;
+    }
+    .page-index-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+    }
+    .page-index-panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .page-index-panel-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .page-index-list {
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .page-index-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      transition: background-color 120ms ease;
+    }
+    .page-index-row:hover { background: var(--bg-hover); }
+    .page-index-row.active { background: var(--accent-soft); }
+    .page-index-row-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      padding: 0;
+      background: transparent;
+      border: none;
+      color: inherit;
+    }
+    .page-index-num {
+      flex-shrink: 0;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .page-index-row.active .page-index-num {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .page-index-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .page-index-name {
+      font-size: 13px;
+      font-weight: 550;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .page-index-name.unnamed { color: var(--text-secondary); font-weight: 500; }
+    .page-index-snippet {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .page-index-row-meta {
+      flex-shrink: 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .page-index-row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .page-index-action-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .page-index-action-btn:hover { background: var(--bg-canvas); color: var(--text-primary); }
+    .page-index-action-btn.danger:hover { background: var(--danger-soft); color: var(--danger); }
+
     /* =====================================================================
        7. ADAPTACIÓN A MÓVIL Y PREFERENCIA DE MOVIMIENTO REDUCIDO
        ===================================================================== */
@@ -1416,6 +1638,9 @@
       .page-book-compact-label { display: inline; }
       .page-book-label { font-size: 12px; }
       .page-book-divider { height: 18px; margin: 0; }
+      .page-index-btn { max-width: 140px; padding: 0 7px; }
+      .page-index-row-meta { display: none; }
+      .page-index-panel { max-height: 60vh; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -1669,35 +1894,56 @@
           </div>
 
           <div id="bookPageStage" class="book-page-stage">
+            <div id="bookPageHeader" class="book-page-header hidden">
+              <span id="bookPageBadge" class="book-page-header-badge">Hoja 1</span>
+              <input id="pageTitleInput" class="book-page-title-input" type="text" maxlength="80" placeholder="Nombre de la hoja (opcional)" aria-label="Nombre de la hoja actual" />
+              <span id="pageTitlePreview" class="book-page-title-preview hidden"></span>
+            </div>
             <div id="noteEditorBlocks" class="note-editor-blocks" aria-label="Editor de contenido en Markdown"></div>
             <div id="noteImagesStrip" class="note-images-strip hidden" aria-label="Imágenes adjuntas en esta nota"></div>
             <nav id="noteToc" class="note-toc hidden" aria-label="Tabla de contenido"></nav>
             <article id="noteContentPreview" class="markdown-preview hidden"></article>
           </div>
 
-          <nav id="pageBookBar" class="page-book-bar" aria-label="Hojas de la clase">
-            <div class="page-book-nav">
-              <button id="pagePrevBtn" class="page-book-btn" type="button" title="Hoja anterior (Alt+Shift+←)" aria-label="Hoja anterior">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                <span class="page-book-btn-text-mobile-hide">Anterior</span>
-              </button>
-              <div id="pageIndicatorWrap" class="page-book-indicator" aria-live="polite"></div>
-              <button id="pageNextBtn" class="page-book-btn" type="button" title="Hoja siguiente (Alt+Shift+→)" aria-label="Hoja siguiente">
-                <span class="page-book-btn-text-mobile-hide">Siguiente</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-              </button>
+          <div id="pageBookBarWrap" class="page-book-bar-wrap">
+            <div id="pageIndexPanel" class="page-index-panel hidden" role="dialog" aria-label="Índice de hojas">
+              <div class="page-index-panel-header">
+                <span id="pageIndexPanelTitle" class="page-index-panel-title">Hojas de la clase</span>
+                <div class="page-index-panel-header-actions">
+                  <button id="pageIndexAddBtn" class="page-book-btn primary" type="button" title="Agregar hoja nueva">+ Hoja</button>
+                  <button id="pageIndexCloseBtn" class="page-index-action-btn" type="button" title="Cerrar (Esc)" aria-label="Cerrar lista de hojas">×</button>
+                </div>
+              </div>
+              <div id="pageIndexList" class="page-index-list"></div>
             </div>
-            <span class="page-book-divider" aria-hidden="true"></span>
-            <div class="page-book-actions">
-              <button id="pageAddBtn" class="page-book-btn primary" type="button" title="Agregar hoja nueva (Alt+Shift+N)" aria-label="Agregar hoja nueva">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                <span>Hoja</span>
-              </button>
-              <button id="pageDeleteBtn" class="page-book-btn danger" type="button" title="Eliminar hoja actual" aria-label="Eliminar hoja actual">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
-              </button>
-            </div>
-          </nav>
+
+            <nav id="pageBookBar" class="page-book-bar" aria-label="Hojas de la clase">
+              <div class="page-book-nav">
+                <button id="pagePrevBtn" class="page-book-btn" type="button" title="Hoja anterior (Alt+Shift+←)" aria-label="Hoja anterior">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                  <span class="page-book-btn-text-mobile-hide">Anterior</span>
+                </button>
+                <div id="pageIndicatorWrap" class="page-book-indicator" aria-live="polite"></div>
+                <button id="pageNextBtn" class="page-book-btn" type="button" title="Hoja siguiente (Alt+Shift+→)" aria-label="Hoja siguiente">
+                  <span class="page-book-btn-text-mobile-hide">Siguiente</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+              </div>
+              <span class="page-book-divider" aria-hidden="true"></span>
+              <div class="page-book-actions">
+                <button id="pageRenameBtn" class="page-book-btn" type="button" title="Renombrar hoja actual" aria-label="Renombrar hoja actual">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                </button>
+                <button id="pageAddBtn" class="page-book-btn primary" type="button" title="Agregar hoja nueva (Alt+Shift+N)" aria-label="Agregar hoja nueva">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Hoja</span>
+                </button>
+                <button id="pageDeleteBtn" class="page-book-btn danger" type="button" title="Eliminar hoja actual" aria-label="Eliminar hoja actual">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+                </button>
+              </div>
+            </nav>
+          </div>
         </div>
 
         <div id="emptyState" class="empty-state hidden">
@@ -1895,14 +2141,25 @@
         mdToolbar: document.getElementById('mdToolbar'),
         insertImageInput: document.getElementById('insertImageInput'),
         bookPageStage: document.getElementById('bookPageStage'),
+        bookPageHeader: document.getElementById('bookPageHeader'),
+        bookPageBadge: document.getElementById('bookPageBadge'),
+        pageTitleInput: document.getElementById('pageTitleInput'),
+        pageTitlePreview: document.getElementById('pageTitlePreview'),
         noteEditorBlocks: document.getElementById('noteEditorBlocks'),
         noteImagesStrip: document.getElementById('noteImagesStrip'),
         noteToc: document.getElementById('noteToc'),
         noteContentPreview: document.getElementById('noteContentPreview'),
+        pageBookBarWrap: document.getElementById('pageBookBarWrap'),
+        pageIndexPanel: document.getElementById('pageIndexPanel'),
+        pageIndexPanelTitle: document.getElementById('pageIndexPanelTitle'),
+        pageIndexAddBtn: document.getElementById('pageIndexAddBtn'),
+        pageIndexCloseBtn: document.getElementById('pageIndexCloseBtn'),
+        pageIndexList: document.getElementById('pageIndexList'),
         pageBookBar: document.getElementById('pageBookBar'),
         pagePrevBtn: document.getElementById('pagePrevBtn'),
         pageIndicatorWrap: document.getElementById('pageIndicatorWrap'),
         pageNextBtn: document.getElementById('pageNextBtn'),
+        pageRenameBtn: document.getElementById('pageRenameBtn'),
         pageAddBtn: document.getElementById('pageAddBtn'),
         pageDeleteBtn: document.getElementById('pageDeleteBtn'),
         emptyState: document.getElementById('emptyState'),
@@ -2043,15 +2300,36 @@
         };
       }
 
-      function splitNotePages(rawContent) {
+      function sanitizePageTitle(rawTitle) {
+        return String(rawTitle || '')
+          .replace(/[\r\n]+/g, ' ')
+          .replace(/-->/g, '')
+          .trim()
+          .slice(0, 80);
+      }
+
+      function parseNotePages(rawContent) {
         const normalized = String(rawContent || '').replace(/\r\n?/g, '\n');
-        if (!normalized.includes(PAGE_BREAK_LINE)) return [normalized];
+        const hasBreak = normalized.includes('<!-- page-break');
+        const hasFirstTitle = normalized.startsWith('<!-- page-title:');
+        if (!hasBreak && !hasFirstTitle) {
+          return [{ title: '', content: normalized }];
+        }
         const lines = normalized.split('\n');
         const pages = [];
+        let currentTitle = '';
         let buf = [];
+        let startIdx = 0;
+        if (lines.length > 0) {
+          const firstTitleMatch = lines[0].match(/^<!--\s*page-title:\s*(.*?)\s*-->$/);
+          if (firstTitleMatch) {
+            currentTitle = sanitizePageTitle(firstTitleMatch[1]);
+            startIdx = 1;
+          }
+        }
         let inFence = false;
         let fenceMarker = '';
-        for (let i = 0; i < lines.length; i++) {
+        for (let i = startIdx; i < lines.length; i++) {
           const line = lines[i];
           const fenceMatch = line.match(/^(`{3,})\s*([^\s`]*)\s*$/);
           if (!inFence && fenceMatch) {
@@ -2068,26 +2346,52 @@
             }
             continue;
           }
-          if (line.trim() === PAGE_BREAK_LINE) {
-            pages.push(buf.join('\n'));
+          const breakMatch = line.trim().match(/^<!--\s*page-break(?::\s*(.*?))?\s*-->$/);
+          if (breakMatch) {
+            pages.push({ title: currentTitle, content: buf.join('\n') });
+            currentTitle = sanitizePageTitle(breakMatch[1] || '');
             buf = [];
             continue;
           }
           buf.push(line);
         }
-        pages.push(buf.join('\n'));
-        return pages.length > 0 ? pages : [''];
+        pages.push({ title: currentTitle, content: buf.join('\n') });
+        return pages.length > 0 ? pages : [{ title: '', content: '' }];
+      }
+
+      function serializeNotePages(pages) {
+        if (!Array.isArray(pages) || pages.length === 0) return '';
+        const parts = [];
+        for (let i = 0; i < pages.length; i++) {
+          const item = pages[i];
+          const title = sanitizePageTitle(typeof item === 'string' ? '' : (item && item.title));
+          const content = String(typeof item === 'string' ? item : ((item && item.content) || ''));
+          if (i === 0) {
+            parts.push(title ? '<!-- page-title: ' + title + ' -->\n' + content : content);
+          } else {
+            const marker = title ? '<!-- page-break: ' + title + ' -->' : PAGE_BREAK_LINE;
+            parts.push('\n' + marker + '\n' + content);
+          }
+        }
+        return parts.join('');
+      }
+
+      function splitNotePages(rawContent) {
+        return parseNotePages(rawContent).map(function (p) { return p.content; });
       }
 
       function joinNotePages(pages) {
-        if (!Array.isArray(pages) || pages.length === 0) return '';
-        if (pages.length === 1) return String(pages[0] || '');
-        return pages.map(function (p) { return String(p || ''); }).join('\n' + PAGE_BREAK_LINE + '\n');
+        return serializeNotePages(pages);
+      }
+
+      function getPageDisplayName(page, index) {
+        const title = page && page.title ? sanitizePageTitle(page.title) : '';
+        return title || ('Hoja ' + (index + 1));
       }
 
       function getActivePageIndex(note) {
         if (!note) return 0;
-        const pages = splitNotePages(note.content);
+        const pages = parseNotePages(note.content);
         const raw = state.activePageIndexByNote.has(note.id) ? state.activePageIndexByNote.get(note.id) : 0;
         const clamped = Math.max(0, Math.min(pages.length - 1, Number(raw) || 0));
         if (clamped !== raw) state.activePageIndexByNote.set(note.id, clamped);
@@ -2096,32 +2400,42 @@
 
       function getActivePageContent(note) {
         if (!note) return '';
-        const pages = splitNotePages(note.content);
+        const pages = parseNotePages(note.content);
         const idx = getActivePageIndex(note);
-        return pages[idx] || '';
+        return pages[idx] ? pages[idx].content : '';
       }
 
       function setActivePageContent(note, pageText) {
         if (!note) return;
-        const pages = splitNotePages(note.content);
+        const pages = parseNotePages(note.content);
         const idx = Math.max(0, Math.min(pages.length - 1, getActivePageIndex(note)));
-        pages[idx] = String(pageText || '').replace(/\r\n?/g, '\n');
-        note.content = joinNotePages(pages);
+        pages[idx].content = String(pageText || '').replace(/\r\n?/g, '\n');
+        note.content = serializeNotePages(pages);
+      }
+
+      function setPageTitleAt(note, pageIndex, newTitle) {
+        if (!note) return;
+        const pages = parseNotePages(note.content);
+        if (pageIndex < 0 || pageIndex >= pages.length) return;
+        pages[pageIndex].title = sanitizePageTitle(newTitle);
+        note.content = serializeNotePages(pages);
       }
 
       function findFirstMatchingPageIndex(note, rawQuery) {
         if (!note) return 0;
         const q = normalizeText(rawQuery).trim();
         if (!q) return getActivePageIndex(note);
-        const pages = splitNotePages(note.content);
+        const pages = parseNotePages(note.content);
         for (let i = 0; i < pages.length; i++) {
-          if (normalizeText(pages[i]).includes(q)) return i;
+          if (normalizeText((pages[i].title ? pages[i].title + '\n' : '') + pages[i].content).includes(q)) return i;
         }
         return getActivePageIndex(note);
       }
 
       function indexSingleNote(note) {
-        const plain = splitNotePages(note.content).join('\n');
+        const plain = parseNotePages(note.content).map(function (p) {
+          return (p.title ? p.title + '\n' : '') + p.content;
+        }).join('\n');
         state.searchCache.set(note.id, {
           title: normalizeText(note.title),
           content: normalizeText(plain),
@@ -3728,7 +4042,9 @@
          11. BÚSQUEDA ASÍNCRONA POR BLOQUES Y RENDERIZADO PAGINADO (50 en 50)
          ===================================================================== */
       function getSearchSnippet(content, normalizedQuery) {
-        const plain = splitNotePages(content).join(' ').replace(/\s+/g, ' ').trim();
+        const plain = parseNotePages(content).map(function (p) {
+          return (p.title ? p.title + ' — ' : '') + p.content;
+        }).join(' ').replace(/\s+/g, ' ').trim();
         if (!plain || !normalizedQuery) return '';
         const idx = normalizeText(plain).indexOf(normalizedQuery);
         if (idx === -1) return '';
@@ -5016,8 +5332,11 @@
         if (!confirmed) return;
         const escaped = String(srcUrl || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const imgRe = new RegExp('\\n?!\\[[^\\]]*\\]\\(' + escaped + '\\)\\n?', 'g');
-        note.content = joinNotePages(splitNotePages(note.content).map(function (pageText) {
-          return pageText.replace(imgRe, '\n').replace(/\n{3,}/g, '\n\n').trimEnd();
+        note.content = serializeNotePages(parseNotePages(note.content).map(function (page) {
+          return {
+            title: page.title,
+            content: page.content.replace(imgRe, '\n').replace(/\n{3,}/g, '\n\n').trimEnd()
+          };
         }));
         note.updatedAt = new Date().toISOString();
         indexSingleNote(note);
@@ -5149,8 +5468,9 @@
         dom.noteEditorBlocks.classList.toggle('hidden', !isEditing);
         dom.noteContentPreview.classList.toggle('hidden', isEditing);
 
-        const pages = splitNotePages(note.content);
+        const pages = parseNotePages(note.content);
         const activePageIdx = getActivePageIndex(note);
+        const activePageObj = pages[activePageIdx] || { title: '', content: '' };
         if (dom.bookPageStage) {
           dom.bookPageStage.classList.toggle('is-book', pages.length > 1);
           if (state.lastPageFlipDir) {
@@ -5161,6 +5481,21 @@
             dom.bookPageStage.classList.add(flipClass);
           }
         }
+        if (dom.bookPageHeader) {
+          const showHeader = pages.length > 1 || Boolean(activePageObj.title);
+          dom.bookPageHeader.classList.toggle('hidden', !showHeader);
+          if (dom.bookPageBadge) dom.bookPageBadge.textContent = 'Hoja ' + (activePageIdx + 1);
+          if (dom.pageTitleInput) {
+            dom.pageTitleInput.classList.toggle('hidden', !isEditing);
+            if (document.activeElement !== dom.pageTitleInput && dom.pageTitleInput.value !== activePageObj.title) {
+              dom.pageTitleInput.value = activePageObj.title;
+            }
+          }
+          if (dom.pageTitlePreview) {
+            dom.pageTitlePreview.classList.toggle('hidden', isEditing);
+            dom.pageTitlePreview.textContent = getPageDisplayName(activePageObj, activePageIdx);
+          }
+        }
 
         renderNoteTags(note);
         renderNoteStats(note);
@@ -5168,7 +5503,7 @@
         if (isEditing) {
           dom.noteToc.classList.add('hidden');
           dom.noteImagesStrip.classList.add('hidden');
-          const activePageText = pages[activePageIdx] || '';
+          const activePageText = activePageObj.content || '';
           const desiredKey = getEditorStructureKey(parseEditorSegments(activePageText));
           const serializedCurrent = serializeEditorSegments(state.editorSegments);
           if (
@@ -5188,17 +5523,178 @@
         }
 
         renderBookPageBar(note, isEditing, isTrashed);
+        if (dom.pageIndexPanel && !dom.pageIndexPanel.classList.contains('hidden')) {
+          renderPageIndexPanel(note, isTrashed);
+        }
+      }
+
+      function closePageIndexPanel() {
+        if (dom.pageIndexPanel) dom.pageIndexPanel.classList.add('hidden');
+        const btn = dom.pageIndicatorWrap ? dom.pageIndicatorWrap.querySelector('#pageIndexBtn') : null;
+        if (btn) {
+          btn.classList.remove('open');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      }
+
+      function togglePageIndexPanel() {
+        if (!dom.pageIndexPanel) return;
+        const note = getActiveNote();
+        if (!note) return;
+        const willOpen = dom.pageIndexPanel.classList.contains('hidden');
+        if (!willOpen) {
+          closePageIndexPanel();
+          return;
+        }
+        renderPageIndexPanel(note, Boolean(note.deletedAt));
+        dom.pageIndexPanel.classList.remove('hidden');
+        const btn = dom.pageIndicatorWrap ? dom.pageIndicatorWrap.querySelector('#pageIndexBtn') : null;
+        if (btn) {
+          btn.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      }
+
+      function renderPageIndexPanel(note, isTrashed) {
+        if (!dom.pageIndexList || !note) return;
+        const pages = parseNotePages(note.content);
+        const current = getActivePageIndex(note);
+        if (dom.pageIndexPanelTitle) {
+          dom.pageIndexPanelTitle.textContent = pages.length === 1
+            ? 'Hojas de la clase (1)'
+            : 'Hojas de la clase (' + pages.length + ')';
+        }
+        if (dom.pageIndexAddBtn) {
+          dom.pageIndexAddBtn.classList.toggle('hidden', isTrashed);
+          dom.pageIndexAddBtn.disabled = isTrashed;
+        }
+        dom.pageIndexList.innerHTML = '';
+
+        pages.forEach(function (page, idx) {
+          const row = document.createElement('div');
+          row.className = 'page-index-row' + (idx === current ? ' active' : '');
+
+          const mainBtn = document.createElement('button');
+          mainBtn.type = 'button';
+          mainBtn.className = 'page-index-row-main';
+          mainBtn.addEventListener('click', function () {
+            closePageIndexPanel();
+            goToPage(idx);
+          });
+
+          const numBadge = document.createElement('span');
+          numBadge.className = 'page-index-num';
+          numBadge.textContent = String(idx + 1);
+
+          const textWrap = document.createElement('span');
+          textWrap.className = 'page-index-text';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'page-index-name' + (page.title ? '' : ' unnamed');
+          nameSpan.textContent = getPageDisplayName(page, idx);
+
+          const previewRaw = String(page.content || '')
+            .replace(/!\[[^\]]*\]\([^)]+\)/g, '[imagen]')
+            .replace(/^[#>\-*+\s]+/gm, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+          const snippetSpan = document.createElement('span');
+          snippetSpan.className = 'page-index-snippet';
+          snippetSpan.textContent = previewRaw ? previewRaw.slice(0, 72) : 'Hoja vacía';
+
+          textWrap.appendChild(nameSpan);
+          textWrap.appendChild(snippetSpan);
+          mainBtn.appendChild(numBadge);
+          mainBtn.appendChild(textWrap);
+
+          const meta = document.createElement('span');
+          meta.className = 'page-index-row-meta';
+          const wc = countWords(page.content);
+          meta.textContent = wc + (wc === 1 ? ' pal.' : ' pal.');
+
+          row.appendChild(mainBtn);
+          row.appendChild(meta);
+
+          if (!isTrashed) {
+            const actions = document.createElement('div');
+            actions.className = 'page-index-row-actions';
+
+            const renameBtn = document.createElement('button');
+            renameBtn.type = 'button';
+            renameBtn.className = 'page-index-action-btn';
+            renameBtn.title = 'Renombrar hoja ' + (idx + 1);
+            renameBtn.setAttribute('aria-label', 'Renombrar ' + getPageDisplayName(page, idx));
+            renameBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
+            renameBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              renamePageAt(idx);
+            });
+            actions.appendChild(renameBtn);
+
+            if (pages.length > 1) {
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'page-index-action-btn danger';
+              delBtn.title = 'Eliminar hoja ' + (idx + 1);
+              delBtn.setAttribute('aria-label', 'Eliminar ' + getPageDisplayName(page, idx));
+              delBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>';
+              delBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                deletePageAt(idx);
+              });
+              actions.appendChild(delBtn);
+            }
+
+            row.appendChild(actions);
+          }
+
+          dom.pageIndexList.appendChild(row);
+        });
+      }
+
+      async function renamePageAt(pageIndex) {
+        const note = getActiveNote();
+        if (!note || note.deletedAt) return;
+        if (state.conflictInfo && state.conflictInfo.noteId === note.id) {
+          showToast('Resuelve primero el conflicto con la otra pestaña.', 'error');
+          return;
+        }
+        await flushPendingSave();
+        const pages = parseNotePages(note.content);
+        if (pageIndex < 0 || pageIndex >= pages.length) return;
+        const result = await openPromptModal({
+          title: 'Renombrar hoja ' + (pageIndex + 1),
+          message: 'Déjalo vacío para volver al nombre automático «Hoja ' + (pageIndex + 1) + '».',
+          placeholder: 'Ej.: Portada, Teoría, Ejercicios...',
+          initialValue: pages[pageIndex].title || '',
+          confirmText: 'Guardar nombre'
+        });
+        if (result === null) return;
+        setPageTitleAt(note, pageIndex, result);
+        note.updatedAt = new Date().toISOString();
+        indexSingleNote(note);
+        if (dom.pageTitleInput && pageIndex === getActivePageIndex(note)) {
+          dom.pageTitleInput.value = sanitizePageTitle(result);
+        }
+        renderWorkspace();
+        await saveNoteNow(note, false);
+        showToast(sanitizePageTitle(result) ? 'Hoja renombrada' : 'Nombre restablecido', 'success');
       }
 
       function renderBookPageBar(note, isEditing, isTrashed) {
         if (!dom.pageBookBar || !note) return;
-        const pages = splitNotePages(note.content);
+        const pages = parseNotePages(note.content);
         const total = pages.length;
         const current = getActivePageIndex(note);
-        const readOnly = isTrashed || !isEditing;
+        const activePage = pages[current] || { title: '', content: '' };
+        const panelOpen = Boolean(dom.pageIndexPanel && !dom.pageIndexPanel.classList.contains('hidden'));
 
         if (dom.pagePrevBtn) dom.pagePrevBtn.disabled = current <= 0;
         if (dom.pageNextBtn) dom.pageNextBtn.disabled = current >= total - 1;
+        if (dom.pageRenameBtn) {
+          dom.pageRenameBtn.classList.toggle('hidden', isTrashed);
+          dom.pageRenameBtn.disabled = isTrashed;
+        }
         if (dom.pageAddBtn) {
           dom.pageAddBtn.classList.toggle('hidden', isTrashed);
           dom.pageAddBtn.disabled = isTrashed;
@@ -5211,72 +5707,31 @@
         if (!dom.pageIndicatorWrap) return;
         dom.pageIndicatorWrap.innerHTML = '';
 
-        const compact = document.createElement('span');
-        compact.className = 'page-book-compact-label';
-        compact.textContent = 'Hoja ' + (current + 1) + ' / ' + total;
-        dom.pageIndicatorWrap.appendChild(compact);
-
-        if (total <= 10 && total > 1) {
-          const pills = document.createElement('div');
-          pills.className = 'page-book-pills';
-          pills.setAttribute('role', 'tablist');
-          pills.setAttribute('aria-label', 'Seleccionar hoja');
-          for (let i = 0; i < total; i++) {
-            const pill = document.createElement('button');
-            pill.type = 'button';
-            pill.className = 'page-pill-btn' + (i === current ? ' active' : '');
-            pill.textContent = String(i + 1);
-            pill.setAttribute('role', 'tab');
-            pill.setAttribute('aria-selected', i === current ? 'true' : 'false');
-            pill.setAttribute('aria-label', 'Ir a la hoja ' + (i + 1));
-            pill.title = 'Hoja ' + (i + 1);
-            (function (targetIdx) {
-              pill.addEventListener('click', function () { goToPage(targetIdx); });
-            })(i);
-            pills.appendChild(pill);
-          }
-          dom.pageIndicatorWrap.appendChild(pills);
-        } else if (total > 10) {
-          const labelA = document.createElement('span');
-          labelA.className = 'page-book-label page-book-btn-text-mobile-hide';
-          labelA.textContent = 'Hoja';
-          const input = document.createElement('input');
-          input.type = 'number';
-          input.className = 'page-jump-input page-book-btn-text-mobile-hide';
-          input.min = '1';
-          input.max = String(total);
-          input.value = String(current + 1);
-          input.setAttribute('aria-label', 'Ir al número de hoja');
-          input.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              const num = parseInt(input.value, 10);
-              if (!isNaN(num)) goToPage(num - 1);
-            }
-          });
-          input.addEventListener('change', function () {
-            const num = parseInt(input.value, 10);
-            if (!isNaN(num)) goToPage(num - 1);
-          });
-          const labelB = document.createElement('span');
-          labelB.className = 'page-book-label page-book-btn-text-mobile-hide';
-          labelB.textContent = 'de ' + total;
-          dom.pageIndicatorWrap.appendChild(labelA);
-          dom.pageIndicatorWrap.appendChild(input);
-          dom.pageIndicatorWrap.appendChild(labelB);
-        } else {
-          const singleLabel = document.createElement('span');
-          singleLabel.className = 'page-book-label page-book-btn-text-mobile-hide';
-          singleLabel.textContent = readOnly ? 'Hoja 1 de 1' : 'Hoja 1 de 1';
-          dom.pageIndicatorWrap.appendChild(singleLabel);
-        }
+        const indexBtn = document.createElement('button');
+        indexBtn.id = 'pageIndexBtn';
+        indexBtn.type = 'button';
+        indexBtn.className = 'page-index-btn' + (panelOpen ? ' open' : '');
+        indexBtn.title = 'Ver todas las hojas';
+        indexBtn.setAttribute('aria-expanded', panelOpen ? 'true' : 'false');
+        indexBtn.setAttribute('aria-controls', 'pageIndexPanel');
+        indexBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>';
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'page-index-btn-name';
+        nameSpan.textContent = getPageDisplayName(activePage, current);
+        const countSpan = document.createElement('span');
+        countSpan.className = 'page-index-btn-count';
+        countSpan.textContent = (current + 1) + '/' + total;
+        indexBtn.appendChild(nameSpan);
+        indexBtn.appendChild(countSpan);
+        indexBtn.addEventListener('click', togglePageIndexPanel);
+        dom.pageIndicatorWrap.appendChild(indexBtn);
       }
 
       async function goToPage(targetIndex, options) {
         const opts = options || {};
         const note = getActiveNote();
         if (!note) return;
-        const pages = splitNotePages(note.content);
+        const pages = parseNotePages(note.content);
         const current = getActivePageIndex(note);
         const clamped = Math.max(0, Math.min(pages.length - 1, Number(targetIndex) || 0));
         if (clamped === current && !opts.force) return;
@@ -5302,11 +5757,11 @@
         cancelPendingScrollRestore();
         if (state.previewTimer) { clearTimeout(state.previewTimer); state.previewTimer = null; }
         await flushPendingSave();
-        const pages = splitNotePages(note.content);
+        const pages = parseNotePages(note.content);
         const current = getActivePageIndex(note);
         const insertAt = current + 1;
-        pages.splice(insertAt, 0, '');
-        note.content = joinNotePages(pages);
+        pages.splice(insertAt, 0, { title: '', content: '' });
+        note.content = serializeNotePages(pages);
         note.updatedAt = new Date().toISOString();
         indexSingleNote(note);
         state.activePageIndexByNote.set(note.id, insertAt);
@@ -5318,7 +5773,7 @@
         showToast('Hoja ' + (insertAt + 1) + ' añadida', 'success');
       }
 
-      async function deleteCurrentPage() {
+      async function deletePageAt(pageIndex) {
         const note = getActiveNote();
         if (!note || note.deletedAt) return;
         if (state.conflictInfo && state.conflictInfo.noteId === note.id) {
@@ -5326,33 +5781,43 @@
           return;
         }
         await flushPendingSave();
-        const pages = splitNotePages(note.content);
+        const pages = parseNotePages(note.content);
         if (pages.length <= 1) {
           showToast('La clase necesita al menos una hoja.', 'error');
           return;
         }
-        const current = getActivePageIndex(note);
-        const pageContent = pages[current] || '';
-        if (pageContent.trim().length > 0) {
+        const target = Math.max(0, Math.min(pages.length - 1, pageIndex));
+        const activeIdx = getActivePageIndex(note);
+        const pageObj = pages[target] || { title: '', content: '' };
+        const pageName = getPageDisplayName(pageObj, target);
+        if ((pageObj.content || '').trim().length > 0 || pageObj.title) {
           const confirmed = await openConfirmModal({
-            title: 'Eliminar hoja ' + (current + 1),
-            message: 'Se borrará el contenido de esta hoja (' + (current + 1) + ' de ' + pages.length + '). Las demás hojas se conservarán intactas.',
+            title: 'Eliminar «' + pageName + '»',
+            message: 'Se borrará el contenido de esta hoja (' + (target + 1) + ' de ' + pages.length + '). Las demás hojas se conservarán intactas.',
             confirmText: 'Eliminar hoja',
             danger: true
           });
           if (!confirmed) return;
         }
-        pages.splice(current, 1);
-        const nextIdx = Math.min(current, pages.length - 1);
-        note.content = joinNotePages(pages);
+        pages.splice(target, 1);
+        const nextIdx = target < activeIdx
+          ? activeIdx - 1
+          : Math.min(activeIdx, pages.length - 1);
+        note.content = serializeNotePages(pages);
         note.updatedAt = new Date().toISOString();
         indexSingleNote(note);
         state.activePageIndexByNote.set(note.id, nextIdx);
-        state.lastPageFlipDir = current > 0 ? 'prev' : 'next';
+        state.lastPageFlipDir = target === activeIdx ? (target > 0 ? 'prev' : 'next') : null;
         renderWorkspace();
-        if (dom.editorScroll) dom.editorScroll.scrollTop = 0;
+        if (target === activeIdx && dom.editorScroll) dom.editorScroll.scrollTop = 0;
         await saveNoteNow(note, false);
         showToast('Hoja eliminada');
+      }
+
+      function deleteCurrentPage() {
+        const note = getActiveNote();
+        if (!note) return Promise.resolve();
+        return deletePageAt(getActivePageIndex(note));
       }
 
       function renderNoteImagesStrip(note) {
@@ -5497,8 +5962,11 @@
         if (!confirmed) return;
         const escaped = imgId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const imgRe = new RegExp('\\n?!\\[[^\\]]*\\]\\(img://' + escaped + '\\)\\n?', 'g');
-        note.content = joinNotePages(splitNotePages(note.content).map(function (pageText) {
-          return pageText.replace(imgRe, '\n').replace(/\n{3,}/g, '\n\n').trimEnd();
+        note.content = serializeNotePages(parseNotePages(note.content).map(function (page) {
+          return {
+            title: page.title,
+            content: page.content.replace(imgRe, '\n').replace(/\n{3,}/g, '\n\n').trimEnd()
+          };
         }));
         note.updatedAt = new Date().toISOString();
         indexSingleNote(note);
@@ -5890,8 +6358,10 @@
         const note = getActiveNote();
         if (!note) return;
         await flushPendingSave();
-        const pages = splitNotePages(note.content);
-        const joinedForExport = pages.length > 1 ? pages.join('\n\n---\n\n') : pages[0];
+        const pages = parseNotePages(note.content);
+        const joinedForExport = pages.length > 1
+          ? pages.map(function (p) { return p.title ? '**' + p.title + '**\n\n' + p.content : p.content; }).join('\n\n---\n\n')
+          : (pages[0].title ? '**' + pages[0].title + '**\n\n' + pages[0].content : pages[0].content);
         const portable = String(joinedForExport || '').replace(/!\[([^\]]*)\]\(img:\/\/([a-zA-Z0-9_-]+)\)/g, function (m, alt, id) {
           const im = state.images[id];
           return im && isSafeImageDataUrl(im.dataUrl) ? '![' + alt + '](' + im.dataUrl + ')' : m;
@@ -7157,6 +7627,7 @@
           if (dom.lightboxOverlay.classList.contains('open')) { e.preventDefault(); closeLightbox(); return; }
           if (dom.shortcutsOverlay.classList.contains('open')) { e.preventDefault(); closeShortcutsModal(); return; }
           if (dom.modalOverlay.classList.contains('open')) { e.preventDefault(); closeModal(null); return; }
+          if (dom.pageIndexPanel && !dom.pageIndexPanel.classList.contains('hidden')) { e.preventDefault(); closePageIndexPanel(); return; }
           if (state.mobileSidebarOpen) { e.preventDefault(); closeMobileSidebar(); }
           return;
         }
@@ -7320,8 +7791,45 @@
           const note = getActiveNote();
           if (note) goToPage(getActivePageIndex(note) + 1, { dir: 'next' });
         });
+        if (dom.pageRenameBtn) dom.pageRenameBtn.addEventListener('click', function () {
+          const note = getActiveNote();
+          if (note) renamePageAt(getActivePageIndex(note));
+        });
         if (dom.pageAddBtn) dom.pageAddBtn.addEventListener('click', addPageAfterCurrent);
         if (dom.pageDeleteBtn) dom.pageDeleteBtn.addEventListener('click', deleteCurrentPage);
+        if (dom.pageIndexAddBtn) dom.pageIndexAddBtn.addEventListener('click', function () {
+          closePageIndexPanel();
+          addPageAfterCurrent();
+        });
+        if (dom.pageIndexCloseBtn) dom.pageIndexCloseBtn.addEventListener('click', closePageIndexPanel);
+        if (dom.pageTitleInput) {
+          dom.pageTitleInput.addEventListener('input', function () {
+            const note = getActiveNote();
+            if (!note || note.deletedAt) return;
+            const activeIdx = getActivePageIndex(note);
+            setPageTitleAt(note, activeIdx, dom.pageTitleInput.value);
+            note.updatedAt = new Date().toISOString();
+            indexSingleNote(note);
+            scheduleAutosave(note.id);
+            const btnName = dom.pageIndicatorWrap ? dom.pageIndicatorWrap.querySelector('.page-index-btn-name') : null;
+            if (btnName) {
+              const clean = sanitizePageTitle(dom.pageTitleInput.value);
+              btnName.textContent = clean || ('Hoja ' + (activeIdx + 1));
+            }
+            if (dom.pageIndexPanel && !dom.pageIndexPanel.classList.contains('hidden')) {
+              renderPageIndexPanel(note, false);
+            }
+          });
+          dom.pageTitleInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); focusEditorSegment(0, 0); }
+          });
+        }
+        document.addEventListener('click', function (e) {
+          if (!dom.pageIndexPanel || dom.pageIndexPanel.classList.contains('hidden')) return;
+          if (dom.pageBookBarWrap && !dom.pageBookBarWrap.contains(e.target)) {
+            closePageIndexPanel();
+          }
+        });
         if (dom.bookPageStage) {
           let swipeStartX = 0;
           let swipeStartY = 0;
