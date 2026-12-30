@@ -1,13 +1,15 @@
 'use strict';
 
 // Sube este número cuando cambies los archivos estáticos para renovar el caché de forma limpia.
-const CACHE_VERSION = 'v9';
+const CACHE_VERSION = 'v10';
 const CACHE_PREFIX = 'apuntes-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './styles.css',
+  './app.js',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
@@ -59,7 +61,7 @@ function isNavigationOrAppShell(request, url) {
   const accept = request.headers.get('accept') || '';
   if (accept.includes('text/html')) return true;
   const path = url.pathname;
-  return path.endsWith('/') || path.endsWith('/index.html') || path.endsWith('/manifest.webmanifest');
+  return path.endsWith('/') || path.endsWith('/index.html') || path.endsWith('/styles.css') || path.endsWith('/app.js') || path.endsWith('/manifest.webmanifest');
 }
 
 function networkFirst(request, fallbackUrl) {
