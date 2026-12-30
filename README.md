@@ -1,6 +1,6 @@
 # Apuntes
 
-Aplicación web minimalista de apuntes de clases contenida en un solo archivo (`index.html`), sin frameworks, sin CDNs y lista para funcionar incluso sin conexión.
+Aplicación web minimalista de apuntes de clases hecha con HTML, CSS y JavaScript (`index.html`, `styles.css`, `app.js`), sin frameworks, sin CDNs y lista para funcionar incluso sin conexión.
 
 ## Funciones principales
 
@@ -18,7 +18,7 @@ Aplicación web minimalista de apuntes de clases contenida en un solo archivo (`
 1. Sube este proyecto a un repositorio en GitHub (por ejemplo, en la rama `main`).
 2. En el repositorio, abre **Settings → Pages**.
 3. En **Build and deployment → Source**, elige cualquiera de estas dos opciones:
-   - **GitHub Actions** (recomendado): usa automáticamente `.github/workflows/pages.yml` y publica únicamente `index.html` y `.nojekyll`.
+   - **GitHub Actions** (recomendado): usa automáticamente `.github/workflows/pages.yml` y publica la página, los estilos, el script, el service worker, el manifest y los iconos.
    - **Deploy from a branch**: selecciona la rama `main` y la carpeta `/ (root)`.
 4. En unos segundos tu sitio quedará disponible en `https://<tu-usuario>.github.io/<tu-repositorio>/`.
 
