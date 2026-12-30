@@ -11,6 +11,7 @@ Aplicación web minimalista de apuntes de clases hecha con HTML, CSS y JavaScrip
 - Almacenamiento local en **IndexedDB** (guardado nota por nota y migración automática desde `localStorage`).
 - Búsqueda por bloques, lista paginada de 50 en 50 y retraso de 300 ms para mantener fluidez con miles de notas.
 - Papelera con restauración, protección contra conflictos entre pestañas, exportación/importación JSON (**Combinar** o **Reemplazar**), descarga en `.md` y recordatorio de respaldo cada 7 días.
+- Registro e inicio de sesión, con sincronización de notas e imágenes mediante una API propia.
 - Modo oscuro por defecto, modo claro y diseño adaptable a celular.
 
 ## Publicar en GitHub Pages

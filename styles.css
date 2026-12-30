@@ -1622,6 +1622,23 @@
       .page-index-row-meta { display: none; }
       .page-index-panel { max-height: 60vh; }
     }
+    /* Cuenta y pantallas de acceso */
+    .account-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--border); }
+    .account-row .footer-btn { flex: 0 0 auto; padding: 0 10px; }
+    .account-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .account-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .account-status { font-size: 11px; color: var(--text-muted); }
+    .auth-screen { position: fixed; inset: 0; z-index: 1000; display: flex; overflow-y: auto; padding: 20px; background: var(--bg-canvas); }
+    .auth-card { margin: auto; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
+    .auth-card h1 { font-size: 22px; }
+    .auth-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-secondary); }
+    .auth-field[hidden], .auth-warning[hidden] { display: none; }
+    .auth-field input { margin: 0; width: 100%; font-size: 16px; }
+    .auth-warning { font-size: 13px; color: var(--text-secondary); border-left: 3px solid var(--accent); padding-left: 10px; }
+    .auth-error { min-height: 18px; font-size: 13px; color: var(--accent); }
+    .auth-card .btn { min-height: 40px; }
+    .auth-swap { font-size: 13px; color: var(--text-secondary); text-decoration: underline; min-height: 36px; }
+
     /* Móvil: degradado que indica que la barra de formato se desliza */
     @media (max-width: 768px) {
       .md-toolbar::after {
