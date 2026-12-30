@@ -31,6 +31,8 @@ jobs:
           cp index.html _site/index.html
           cp styles.css _site/styles.css
           cp app.js _site/app.js
+          cp auth.js _site/auth.js
+          cp sync.js _site/sync.js
           cp .nojekyll _site/.nojekyll
           cp manifest.webmanifest _site/manifest.webmanifest
           cp sw.js _site/sw.js

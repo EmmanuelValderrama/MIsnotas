@@ -4,7 +4,9 @@
       /* =====================================================================
          1. CONSTANTES Y ESTADO DE LA APLICACIÓN
          ===================================================================== */
-      const DB_NAME = 'apuntes_clases_db_v1';
+      const BASE_DB_NAME = 'apuntes_clases_db_v1';
+      let DB_NAME = BASE_DB_NAME; // cada cuenta usa su propia base local
+      let account = null;
       const DB_VERSION = 1;
       const STORE_NOTES = 'notes';
       const STORE_IMAGES = 'images';
@@ -284,7 +286,7 @@
          4. CACHÉ EN MEMORIA E ÍNDICE INCREMENTAL DE BÚSQUEDA
          ===================================================================== */
       function serializeNoteRecord(note) {
-        return {
+        const record = {
           id: note.id,
           title: note.title || '',
           content: note.content || '',
@@ -295,6 +297,8 @@
           rev: typeof note.rev === 'number' ? note.rev : 1,
           testGroup: note.testGroup || null
         };
+        if (note.semilla === true) record.semilla = true;
+        return record;
       }
 
       function sanitizePageTitle(rawTitle) {
@@ -850,7 +854,8 @@
             updatedAt: now,
             deletedAt: null,
             rev: 1,
-            testGroup: null
+            testGroup: null,
+            semilla: true
           }],
           images: {},
           activeNoteId: noteId
@@ -967,7 +972,7 @@
         } catch (_) {
           return false;
         }
-        if (raw === null) return false;
+        if (raw === null || DB_NAME !== BASE_DB_NAME) return false;
 
         const alreadyMigrated = await dbGetMeta('migratedFromLocalStorage');
         if (alreadyMigrated) return false;
@@ -1254,6 +1259,7 @@
           setSaveStatus('saved');
           hideStorageAlert();
           broadcastSync({ type: 'note-updated', noteId: note.id, rev: res.note.rev });
+          window.Sync.schedule();
           return { ok: true };
         }
 
@@ -5482,7 +5488,8 @@
           updatedAt: now,
           deletedAt: null,
           rev: 1,
-          testGroup: null
+          testGroup: null,
+          semilla: true
         };
       }
 
@@ -6116,13 +6123,58 @@
         applyShortcutTooltips();
         setSaveStatus('saved');
         initCrossTabSync();
-        bindEvents();
         initPwaInstall();
+        registerServiceWorker();
+        account = await window.Auth.ready;
+        DB_NAME = BASE_DB_NAME + account.dbSuffix;
+        initCloud();
+        bindEvents();
         await loadInitialData();
         runSearchAndRenderSidebar(true);
         renderWorkspace();
         requestPersistentStorage();
-        registerServiceWorker();
+        startSync();
+      }
+
+      function initCloud() {
+        document.getElementById('accountName').textContent = account.nombre || account.usuario;
+        document.getElementById('logoutBtn').addEventListener('click', async function () {
+          const ok = await openConfirmModal({
+            title: 'Cerrar sesión',
+            message: 'Tus notas se quedan guardadas en este navegador. Vuelve a iniciar sesión para verlas.',
+            confirmText: 'Cerrar sesión'
+          });
+          if (!ok) return;
+          await flushPendingSave();
+          await window.Sync.now();
+          await window.Auth.logout();
+        });
+      }
+
+      function startSync() {
+        const status = document.getElementById('syncStatus');
+        if (!state.db) { status.textContent = 'Sin sincronización'; return; }
+        window.Sync.start({
+          db: state.db,
+          isBusy: function () { return Boolean(state.dirtyNoteId || state.saveTimer || state.conflictInfo); },
+          onStatus: function (text) { status.textContent = text; },
+          onChange: async function (result) {
+            state.notes = await dbGetAll(STORE_NOTES);
+            state.searchCache.clear();
+            state.notes.forEach(function (n) { indexSingleNote(n); state.expectedRevMap.set(n.id, n.rev); });
+            (await dbGetAll(STORE_IMAGES)).forEach(function (im) { state.images[im.id] = im; });
+            rebuildNoteMapAndSort();
+            const lostActive = state.activeNoteId && !state.noteMap.has(state.activeNoteId);
+            if (lostActive || !state.activeNoteId) {
+              const next = state.notes.find(function (n) { return !n.deletedAt; });
+              state.activeNoteId = next ? next.id : null;
+            }
+            runSearchAndRenderSidebar(false);
+            if (lostActive || result.changed.indexOf(state.activeNoteId) !== -1) renderWorkspace();
+            broadcastSync({ type: 'reload-all' });
+            if (result.copies) showToast('Una clase cambió en dos dispositivos: se guardaron ambas versiones.', 'error');
+          }
+        });
       }
 
       init();
